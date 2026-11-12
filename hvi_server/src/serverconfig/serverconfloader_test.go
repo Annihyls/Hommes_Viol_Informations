@@ -3,15 +3,16 @@ package config
 import (
 	"errors"
 	env "hvi_server/environnement"
+	"hvi_server/testutils/mock"
 	"testing"
 )
 
 func TestLoad(t *testing.T) {
 	t.Run("must fail when open file failed", func(t *testing.T) {
-		m := &MockConfFile{
+		m := &mock.ConfFile{
 			OpenErr: errors.New("cannot open file"),
 		}
-		ev := NewMockVarMap()
+		ev := mock.NewVarMap()
 		_, err := Load(m, ev)
 		if err == nil {
 			t.Error("must fail")
@@ -19,12 +20,12 @@ func TestLoad(t *testing.T) {
 	})
 
 	t.Run("must fail with readline error", func(t *testing.T) {
-		m := &MockConfFile{
+		m := &mock.ConfFile{
 			ReadLineIteration: 0,
 			ReadLineStr:       []string{""},
 			ReadLineErr:       errors.New("cannot close file"),
 		}
-		ev := NewMockVarMap()
+		ev := mock.NewVarMap()
 		_, err := Load(m, ev)
 		if err == nil {
 			t.Error("must fail")
@@ -32,11 +33,11 @@ func TestLoad(t *testing.T) {
 	})
 
 	t.Run("must fail with parsing error", func(t *testing.T) {
-		m := &MockConfFile{
+		m := &mock.ConfFile{
 			ReadLineIteration: 0,
 			ReadLineStr:       []string{"toto tata"},
 		}
-		ev := NewMockVarMap()
+		ev := mock.NewVarMap()
 		_, err := Load(m, ev)
 		if err == nil {
 			t.Error("must fail")
@@ -50,12 +51,12 @@ func TestLoad(t *testing.T) {
 			"config=toto",
 		}
 
-		m := &MockConfFile{
+		m := &mock.ConfFile{
 			ReadLineIteration: 0,
 			ReadLineStr:       rlStrs,
 		}
-		ev := NewMockVarMap()
-		ev.content[string(env.HVIServerConfiguration)] = "toto"
+		ev := mock.NewVarMap()
+		ev.Set(env.HVIServerConfiguration, "toto")
 		_, err := Load(m, ev)
 		if err != nil {
 			t.Error("must succeed")
@@ -78,12 +79,12 @@ func TestConfigGet(t *testing.T) {
 		string(StaticDirPath) + " = " + pathStic,
 	}
 
-	m := &MockConfFile{
+	m := &mock.ConfFile{
 		ReadLineIteration: 0,
 		ReadLineStr:       rlStrs,
 	}
-	ev := NewMockVarMap()
-	ev.content[string(env.HVIServerConfiguration)] = "toto"
+	ev := mock.NewVarMap()
+	ev.Set(env.HVIServerConfiguration, "toto")
 	config, err := Load(m, ev)
 	if err != nil {
 		t.Error("must succeed")

@@ -1,26 +1,30 @@
-package config
+package mock
 
 import (
 	env "hvi_server/environnement"
 	"hvi_server/security"
 )
 
-type MockVarMap struct {
+type VarMap struct {
 	content       map[string]string
 	secureContent map[string]security.SecureString
 }
 
-func NewMockVarMap() *MockVarMap {
-	return &MockVarMap{
+func NewVarMap() *VarMap {
+	return &VarMap{
 		content:       make(map[string]string),
 		secureContent: make(map[string]security.SecureString),
 	}
 }
 
-func (mvm MockVarMap) Get(key env.Key) string {
+func (mvm VarMap) Set(key env.Key, value string) {
+	mvm.content[string(key)] = value
+}
+
+func (mvm VarMap) Get(key env.Key) string {
 	return mvm.content[string(key)]
 }
 
-func (mvm MockVarMap) SecureGet(key env.SecureKey) security.SecureString {
+func (mvm VarMap) SecureGet(key env.SecureKey) security.SecureString {
 	return mvm.secureContent[string(key)]
 }

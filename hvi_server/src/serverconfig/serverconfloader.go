@@ -26,14 +26,6 @@ type ConfFile interface {
 	ReadLine() (string, error)
 }
 
-type ServerConf struct {
-	content map[string]string
-}
-
-func (c ServerConf) Get(key Key) string {
-	return c.content[string(key)]
-}
-
 func Load(confFile ConfFile, envVariables env.Variables) (ServerConf, error) {
 	var serverConf ServerConf
 	confPath := envVariables.Get(env.HVIServerConfiguration)
