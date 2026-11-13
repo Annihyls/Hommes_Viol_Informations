@@ -30,7 +30,7 @@ func createInstances(dbConfigs []DBConfig) ([]Instanciable, error) {
 	return instances, nil
 }
 
-func Init(serverconf config.ServerConf, envVariables env.Variables) ([]Instanciable, error) {
+func Init(serverconf config.ServerConf, envVariables env.VarMappable) ([]Instanciable, error) {
 	dbConfigs, err := initDBConfig(serverconf, envVariables)
 	if err != nil {
 		return nil, fmt.Errorf("fail to init configuration for: %w", err)

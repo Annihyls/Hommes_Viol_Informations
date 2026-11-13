@@ -1,7 +1,5 @@
 package env
 
-import "hvi_server/security"
-
 type Key string
 
 const (
@@ -37,8 +35,3 @@ func getSecureKeys() []SecureKey {
 }
 
 const errorMessage = "is not defined in your environment. Have you setup your .env file ?"
-
-type Variables interface {
-	Get(key Key) string
-	SecureGet(key SecureKey) security.SecureString
-}

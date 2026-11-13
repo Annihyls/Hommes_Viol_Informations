@@ -26,7 +26,7 @@ type ConfFile interface {
 	ReadLine() (string, error)
 }
 
-func Load(confFile ConfFile, envVariables env.Variables) (ServerConf, error) {
+func Load(confFile ConfFile, envVariables env.VarMappable) (ServerConf, error) {
 	var serverConf ServerConf
 	confPath := envVariables.Get(env.HVIServerConfiguration)
 	err := confFile.Open(confPath)
