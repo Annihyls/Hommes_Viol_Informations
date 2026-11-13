@@ -16,21 +16,21 @@ import (
 
 func main() {
 	logger.Stdout.Println("Server starting boot...")
-	envVarMap, err := env.CreateVarMap()
-	if err != nil {
-		panic(err)
+	envVarMap, envErr := env.CreateVarMap()
+	if envErr != nil {
+		logger.Stderr.Fatalf("Fail to retrieve environment variables: %v", envErr)
 	}
 	logger.Stdout.Println("environnement variables retrieved")
 	cfc := config.NewServerConfFile()
-	serverconf, err := config.Load(cfc, envVarMap)
-	if err != nil {
-		panic(err)
+	serverconf, cfgErr := config.Load(cfc, envVarMap)
+	if cfgErr != nil {
+		logger.Stderr.Fatalf("Fail to load configuration: %v", cfgErr)
 	}
 	logger.Stdout.Println("hvi_server.conf loaded")
 
-	instances, err := database.Init(serverconf, envVarMap)
-	if err != nil {
-		panic(err)
+	instances, dbErr := database.Init(serverconf, envVarMap)
+	if dbErr != nil {
+		logger.Stderr.Fatalf("Fail to open instances in database: %v", dbErr)
 	}
 	logger.Stdout.Println("Databases connections opened")
 	routes.Init(serverconf)
@@ -56,11 +56,11 @@ func main() {
 	defer cancel()
 
 	if err := srv.Shutdown(ctx); err != nil {
-		panic(err)
+		logger.Stderr.Fatalf("Fail to shutdown server: %v", err)
 	}
 
 	if err := database.Close(instances); err != nil {
-		panic(err)
+		logger.Stderr.Fatalf("Fail to close instances in database: %v", err)
 	}
 	logger.Stdout.Println("All database connections closed")
 	logger.Stdout.Println("Server stopped")
