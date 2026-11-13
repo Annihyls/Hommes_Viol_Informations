@@ -9,14 +9,14 @@ import (
 	"hvi_server/utils/logger"
 )
 
-func createInstances(dbConfigs []DBConfig) ([]Instance, error) {
-	instances := make([]Instance, MaxUserType)
+func createInstances(dbConfigs []DBConfig) ([]Instanciable, error) {
+	instances := make([]Instanciable, MaxUserType)
 	for i := range MaxUserType {
 		instances[i] = createDBInstance(dbConfigs[i])
-		err := instances[i].Open()
+		err := instances[i].OpenDBConnection()
 		if err != nil {
 			for j := i - 1; i >= 0; j-- {
-				errfatal := instances[j].Close()
+				errfatal := instances[j].CloseDBConnection()
 				if errfatal != nil {
 					logger.Stderr.Fatalf(
 						"Fail to close connection for %s: %v",
@@ -30,7 +30,7 @@ func createInstances(dbConfigs []DBConfig) ([]Instance, error) {
 	return instances, nil
 }
 
-func Init(serverconf config.ServerConf, envVariables env.Variables) ([]Instance, error) {
+func Init(serverconf config.ServerConf, envVariables env.Variables) ([]Instanciable, error) {
 	dbConfigs, err := initDBConfig(serverconf, envVariables)
 	if err != nil {
 		return nil, fmt.Errorf("fail to init configuration for: %w", err)
@@ -42,10 +42,10 @@ func Init(serverconf config.ServerConf, envVariables env.Variables) ([]Instance,
 	return instances, nil
 }
 
-func instancesClose(instances []Instance) error {
+func instancesClose(instances []Instanciable) error {
 	var errs []error
 	for i := range MaxUserType {
-		err := instances[i].Close()
+		err := instances[i].CloseDBConnection()
 		if err != nil {
 			errs = append(errs, fmt.Errorf("%s : %w", userTypeName[UserType(i)], err))
 		}
@@ -53,7 +53,7 @@ func instancesClose(instances []Instance) error {
 	return errors.Join(errs...)
 }
 
-func Close(instances []Instance) error {
+func Close(instances []Instanciable) error {
 	err := instancesClose(instances)
 	if err != nil {
 		return fmt.Errorf("fail to close: %w", err)

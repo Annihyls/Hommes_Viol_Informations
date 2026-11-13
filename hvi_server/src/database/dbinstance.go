@@ -23,7 +23,7 @@ func createDBInstance(dbConfig DBConfig) *DBInstance {
 	}
 }
 
-func (inst *DBInstance) Open() error {
+func (inst *DBInstance) OpenDBConnection() error {
 	strConnection := fmt.Sprintf(ConnectionString,
 		inst.config.Host, inst.config.Port, inst.config.Login,
 		security.GetSecureStringContent(&inst.config.Password),
@@ -44,7 +44,7 @@ func (inst *DBInstance) Open() error {
 	return nil
 }
 
-func (inst *DBInstance) Close() error {
+func (inst *DBInstance) CloseDBConnection() error {
 	err := inst.dbConnection.Close()
 	if err != nil {
 		return fmt.Errorf("error closing database : %w", err)
