@@ -6,25 +6,25 @@ import (
 )
 
 type VarMap struct {
-	content       map[string]string
-	secureContent map[string]security.SecureString
+	content       map[env.Key]string
+	secureContent map[env.SecureKey]security.SecureString
 }
 
 func NewVarMap() *VarMap {
 	return &VarMap{
-		content:       make(map[string]string),
-		secureContent: make(map[string]security.SecureString),
+		content:       make(map[env.Key]string),
+		secureContent: make(map[env.SecureKey]security.SecureString),
 	}
 }
 
 func (mvm VarMap) Set(key env.Key, value string) {
-	mvm.content[string(key)] = value
+	mvm.content[key] = value
 }
 
 func (mvm VarMap) Get(key env.Key) string {
-	return mvm.content[string(key)]
+	return mvm.content[key]
 }
 
 func (mvm VarMap) SecureGet(key env.SecureKey) security.SecureString {
-	return mvm.secureContent[string(key)]
+	return mvm.secureContent[key]
 }
