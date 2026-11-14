@@ -6,6 +6,7 @@ package config
 import (
 	"fmt"
 	env "hvi_server/environnement"
+	"hvi_server/file"
 	"strings"
 )
 
@@ -19,26 +20,19 @@ const (
 	StaticDirPath   Key = "PathToStaticFiles"
 )
 
-type ConfFile interface {
-	Open(path string) error
-	Close() error
-	CanReadLine() bool
-	ReadLine() (string, error)
-}
-
-func Load(confFile ConfFile, envVariables env.VarMappable) (ServerConf, error) {
+func Load(fileReader file.Reader, envVariables env.VarMappable) (ServerConf, error) {
 	var serverConf ServerConf
 	confPath := envVariables.Get(env.HVIServerConfiguration)
-	err := confFile.Open(confPath)
+	err := fileReader.Open(confPath)
 	if err != nil {
 		return serverConf, fmt.Errorf("unable to open configuration file: %w", err)
 	}
-	defer confFile.Close()
+	defer fileReader.Close()
 	serverConf = ServerConf{
 		content: make(map[string]string),
 	}
-	for confFile.CanReadLine() {
-		line, err := confFile.ReadLine()
+	for fileReader.CanReadLine() {
+		line, err := fileReader.ReadLine()
 		if err != nil {
 			return serverConf, fmt.Errorf("unable to parse file: %w", err)
 		}
