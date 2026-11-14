@@ -7,6 +7,7 @@ import (
 	"fmt"
 	env "hvi_server/environnement"
 	"hvi_server/file"
+	"hvi_server/utils/logger"
 	"strings"
 )
 
@@ -65,7 +66,9 @@ func Load(fileReader file.Reader, envVariables env.VarMappable) (ServerConf, err
 			return serverConf, fmt.Errorf("invalid line: %q", trimedLine)
 		}
 		key, err := strToKey(strings.TrimSpace(strKey))
-		if err == nil {
+		if err != nil {
+			logger.Stderr.Printf("unknown key: %v", err)
+		} else {
 			serverConf.content[key] = strings.TrimSpace(strVal)
 		}
 	}
