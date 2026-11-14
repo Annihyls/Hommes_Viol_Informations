@@ -1,9 +1,9 @@
 package config
 
 type ServerConf struct {
-	content map[string]string
+	content map[Key]string
 }
 
 func (c ServerConf) Get(key Key) string {
-	return c.content[string(key)]
+	return c.content[key]
 }

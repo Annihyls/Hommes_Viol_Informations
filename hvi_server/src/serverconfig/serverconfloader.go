@@ -20,6 +20,26 @@ const (
 	StaticDirPath   Key = "PathToStaticFiles"
 )
 
+func strToKey(str string) (Key, error) {
+	var key Key
+	var err error = nil
+	switch str {
+	case string(DatabaseHost):
+		key = DatabaseHost
+	case string(DatabasePort):
+		key = DatabasePort
+	case string(DatabaseName):
+		key = DatabaseName
+	case string(TemplateDirPath):
+		key = TemplateDirPath
+	case string(StaticDirPath):
+		key = StaticDirPath
+	default:
+		err = fmt.Errorf("unable to convert %v to a Key", str)
+	}
+	return key, err
+}
+
 func Load(fileReader file.Reader, envVariables env.VarMappable) (ServerConf, error) {
 	var serverConf ServerConf
 	confPath := envVariables.Get(env.HVIServerConfiguration)
@@ -29,7 +49,7 @@ func Load(fileReader file.Reader, envVariables env.VarMappable) (ServerConf, err
 	}
 	defer fileReader.Close()
 	serverConf = ServerConf{
-		content: make(map[string]string),
+		content: make(map[Key]string),
 	}
 	for fileReader.CanReadLine() {
 		line, err := fileReader.ReadLine()
@@ -40,11 +60,14 @@ func Load(fileReader file.Reader, envVariables env.VarMappable) (ServerConf, err
 		if trimedLine == "" || strings.HasPrefix(trimedLine, "#") {
 			continue
 		}
-		key, val, ok := strings.Cut(trimedLine, "=")
+		strKey, strVal, ok := strings.Cut(trimedLine, "=")
 		if !ok {
 			return serverConf, fmt.Errorf("invalid line: %q", trimedLine)
 		}
-		serverConf.content[strings.TrimSpace(key)] = strings.TrimSpace(val)
+		key, err := strToKey(strings.TrimSpace(strKey))
+		if err == nil {
+			serverConf.content[key] = strings.TrimSpace(strVal)
+		}
 	}
 	return serverConf, nil
 }
