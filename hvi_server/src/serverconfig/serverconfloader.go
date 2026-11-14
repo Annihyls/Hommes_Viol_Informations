@@ -67,7 +67,7 @@ func Load(fileReader file.Reader, envVariables env.VarMappable) (ServerConf, err
 		}
 		key, err := strToKey(strings.TrimSpace(strKey))
 		if err != nil {
-			logger.Stderr.Printf("unknown key: %v", err)
+			logger.Warning("unknown key: %v", err)
 		} else {
 			serverConf.content[key] = strings.TrimSpace(strVal)
 		}

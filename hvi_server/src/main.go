@@ -15,26 +15,26 @@ import (
 )
 
 func main() {
-	logger.Stdout.Println("Server starting boot...")
+	logger.Info("Server starting boot...")
 	envVarMap, envErr := env.CreateVarMap()
 	if envErr != nil {
-		logger.Stderr.Fatalf("Fail to retrieve environment variables: %v", envErr)
+		logger.Fatal("Fail to retrieve environment variables: %v", envErr)
 	}
-	logger.Stdout.Println("environnement variables retrieved")
+	logger.Info("environnement variables retrieved")
 	cfc := config.NewServerConfFile()
 	serverconf, cfgErr := config.Load(cfc, envVarMap)
 	if cfgErr != nil {
-		logger.Stderr.Fatalf("Fail to load configuration: %v", cfgErr)
+		logger.Fatal("Fail to load configuration: %v", cfgErr)
 	}
-	logger.Stdout.Println("hvi_server.conf loaded")
+	logger.Info("hvi_server.conf loaded")
 
 	instances, dbErr := database.Init(serverconf, envVarMap)
 	if dbErr != nil {
-		logger.Stderr.Fatalf("Fail to open instances in database: %v", dbErr)
+		logger.Fatal("Fail to open instances in database: %v", dbErr)
 	}
-	logger.Stdout.Println("Databases connections opened")
+	logger.Info("Databases connections opened")
 	routes.Init(serverconf)
-	logger.Stdout.Println("Routes created")
+	logger.Info("Routes created")
 	srv := &http.Server{
 		Addr: "[::1]:8080",
 	}
@@ -42,11 +42,11 @@ func main() {
 	go func() {
 		if err := srv.ListenAndServe(); err != nil &&
 			err != http.ErrServerClosed {
-			logger.Stderr.Printf("%v\n", err)
+			logger.Error("%v\n", err)
 			return
 		}
 	}()
-	logger.Stdout.Println("Server started at: http://[::1]:8080")
+	logger.Info("Server started at: http://[::1]:8080")
 
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
@@ -56,12 +56,12 @@ func main() {
 	defer cancel()
 
 	if err := srv.Shutdown(ctx); err != nil {
-		logger.Stderr.Fatalf("Fail to shutdown server: %v", err)
+		logger.Fatal("Fail to shutdown server: %v", err)
 	}
 
 	if err := database.Close(instances); err != nil {
-		logger.Stderr.Fatalf("Fail to close instances in database: %v", err)
+		logger.Fatal("Fail to close instances in database: %v", err)
 	}
-	logger.Stdout.Println("All database connections closed")
-	logger.Stdout.Println("Server stopped")
+	logger.Info("All database connections closed")
+	logger.Info("Server stopped")
 }

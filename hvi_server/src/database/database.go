@@ -18,7 +18,7 @@ func createInstances(dbConfigs []DBConfig) ([]Instanciable, error) {
 			for j := i - 1; i >= 0; j-- {
 				errfatal := instances[j].CloseDBConnection()
 				if errfatal != nil {
-					logger.Stderr.Fatalf(
+					logger.Fatal(
 						"Fail to close connection for %s: %v",
 						userTypeName[UserType(j)], errfatal)
 
