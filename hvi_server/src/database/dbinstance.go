@@ -9,7 +9,7 @@ import (
 	_ "github.com/lib/pq"
 )
 
-const ConnectionString string = "host=%s port=%s user=%s password=%s dbname=%s sslmode=disable"
+const connectionStr string = "host=%s port=%s user=%s password=%s dbname=%s sslmode=disable"
 
 type DBInstance struct {
 	config       DBConfig
@@ -24,7 +24,7 @@ func createDBInstance(dbConfig DBConfig) *DBInstance {
 }
 
 func (inst *DBInstance) OpenDBConnection() error {
-	strConnection := fmt.Sprintf(ConnectionString,
+	strConnection := fmt.Sprintf(connectionStr,
 		inst.config.Host, inst.config.Port, inst.config.Login,
 		security.GetSecureStringContent(&inst.config.Password),
 		inst.config.DatabaseName)
