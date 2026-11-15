@@ -15,7 +15,7 @@ import (
 )
 
 func main() {
-	hviLog := logger.NewHVILogger()
+	hviLog := logger.CreateHVILogger()
 	hviLog.Info("Server starting boot...")
 	envVarMap, envErr := env.CreateVarMap()
 	if envErr != nil {

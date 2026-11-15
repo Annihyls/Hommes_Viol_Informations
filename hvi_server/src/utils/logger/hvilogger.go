@@ -15,8 +15,8 @@ type HVILogger struct {
 	fatal   *log.Logger
 }
 
-func NewHVILogger() *HVILogger {
-	return &HVILogger{
+func CreateHVILogger() HVILogger {
+	return HVILogger{
 		info:    log.New(os.Stdout, "Info:    ", log.LstdFlags|log.Lmicroseconds),
 		warning: log.New(os.Stderr, "Warning: ", log.LstdFlags|log.Lmicroseconds),
 		error:   log.New(os.Stderr, "Error:   ", log.LstdFlags|log.Lmicroseconds),
@@ -24,18 +24,18 @@ func NewHVILogger() *HVILogger {
 	}
 }
 
-func (log *HVILogger) Info(format string, args ...any) {
+func (log HVILogger) Info(format string, args ...any) {
 	log.info.Printf(format, args...)
 }
 
-func (log *HVILogger) Warning(format string, args ...any) {
+func (log HVILogger) Warning(format string, args ...any) {
 	log.warning.Printf(format, args...)
 }
 
-func (log *HVILogger) Error(format string, args ...any) {
+func (log HVILogger) Error(format string, args ...any) {
 	log.error.Printf(format, args...)
 }
 
-func (log *HVILogger) Fatal(format string, args ...any) {
+func (log HVILogger) Fatal(format string, args ...any) {
 	log.fatal.Fatalf(format, args...)
 }
