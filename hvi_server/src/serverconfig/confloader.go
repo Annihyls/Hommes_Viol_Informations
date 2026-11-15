@@ -14,6 +14,8 @@ import (
 type Key string
 
 const (
+	ServerHost      Key = "ServerHost"
+	ServerPort      Key = "ServerPort"
 	DatabaseHost    Key = "DatabaseHost"
 	DatabasePort    Key = "DatabasePort"
 	DatabaseName    Key = "DatabaseName"
@@ -25,6 +27,10 @@ func strToKey(str string) (Key, error) {
 	var key Key
 	var err error = nil
 	switch str {
+	case string(ServerHost):
+		key = ServerHost
+	case string(ServerPort):
+		key = ServerPort
 	case string(DatabaseHost):
 		key = DatabaseHost
 	case string(DatabasePort):

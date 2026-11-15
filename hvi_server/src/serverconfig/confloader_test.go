@@ -102,18 +102,27 @@ func TestLoad(t *testing.T) {
 }
 
 func TestConfigGet(t *testing.T) {
-	dbHost := "dbhost"
-	dbPort := "dbport"
+	servHost := "[2001:0db8:85a3:0000:0000:8a2e:0370:7334]"
+	servPort := "443"
+	dbHost := "localhost"
+	dbPort := "5432"
 	dbName := "dbname"
 	pathTmpl := "/test/path/templates"
 	pathStic := "/test/path2/static"
 
-	rlStrs := []string{
-		string(DatabaseHost) + " = " + dbHost,
-		string(DatabasePort) + " = " + dbPort,
-		string(DatabaseName) + " = " + dbName,
-		string(TemplateDirPath) + " = " + pathTmpl,
-		string(StaticDirPath) + " = " + pathStic,
+	pairs := map[Key]string{
+		ServerHost:      servHost,
+		ServerPort:      servPort,
+		DatabaseHost:    dbHost,
+		DatabasePort:    dbPort,
+		DatabaseName:    dbName,
+		TemplateDirPath: pathTmpl,
+		StaticDirPath:   pathStic,
+	}
+
+	var rlStrs []string
+	for k, v := range pairs {
+		rlStrs = append(rlStrs, string(k)+" = "+v)
 	}
 
 	m := &mock.ConfFile{
@@ -128,23 +137,11 @@ func TestConfigGet(t *testing.T) {
 		t.Error("must succeed")
 	}
 
-	if config.Get(DatabaseHost) != dbHost {
-		t.Errorf("must be equal to %s", dbHost)
-	}
-
-	if config.Get(DatabasePort) != dbPort {
-		t.Errorf("must be equal to %s", dbPort)
-	}
-
-	if config.Get(DatabaseName) != dbName {
-		t.Errorf("must be equal to %s", dbName)
-	}
-
-	if config.Get(TemplateDirPath) != pathTmpl {
-		t.Errorf("must be equal to %s", pathTmpl)
-	}
-
-	if config.Get(StaticDirPath) != pathStic {
-		t.Errorf("must be equal to %s", pathStic)
+	for k, v := range pairs {
+		result := config.Get(k)
+		want := v
+		if result != want {
+			t.Errorf("have %s; want %s", result, want)
+		}
 	}
 }

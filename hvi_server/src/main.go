@@ -22,8 +22,8 @@ func main() {
 		hviLog.Fatal("Fail to retrieve environment variables: %v", envErr)
 	}
 	hviLog.Info("environnement variables retrieved")
-	cfc := config.NewConfFileReader()
-	confmap, cfgErr := config.Load(cfc, envVarMap, hviLog)
+	cfr := config.NewConfFileReader()
+	confmap, cfgErr := config.Load(cfr, envVarMap, hviLog)
 	if cfgErr != nil {
 		hviLog.Fatal("Fail to load configuration: %v", cfgErr)
 	}
@@ -36,8 +36,9 @@ func main() {
 	hviLog.Info("Databases connections opened")
 	routes.Init(confmap)
 	hviLog.Info("Routes created")
+	servAddr := confmap.Get(config.ServerHost) + ":" + confmap.Get(config.ServerPort)
 	srv := &http.Server{
-		Addr: "[::1]:8080",
+		Addr: servAddr,
 	}
 
 	go func() {
@@ -47,7 +48,7 @@ func main() {
 			return
 		}
 	}()
-	hviLog.Info("Server started at: http://[::1]:8080")
+	hviLog.Info("Server started at: http://%s", servAddr)
 
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
