@@ -30,7 +30,7 @@ func createInstances(dbConfigs []DBConfig, hviLog logger.Loggable) ([]Instanciab
 	return instances, nil
 }
 
-func Init(serverconf config.ServerConf, envVariables env.VarMappable, hviLog logger.Loggable) ([]Instanciable, error) {
+func Init(serverconf config.ConfMappable, envVariables env.VarMappable, hviLog logger.Loggable) ([]Instanciable, error) {
 	dbConfigs, err := initDBConfig(serverconf, envVariables)
 	if err != nil {
 		return nil, fmt.Errorf("fail to init configuration for: %w", err)

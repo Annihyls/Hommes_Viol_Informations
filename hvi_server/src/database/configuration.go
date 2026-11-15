@@ -48,7 +48,7 @@ func getCredentials(envVariables env.VarMappable, userType UserType) (string, se
 	return login, password
 }
 
-func createConnexionConfigWithUserType(serverconf config.ServerConf, envVariables env.VarMappable, userType UserType) DBConfig {
+func createConnexionConfigWithUserType(serverconf config.ConfMappable, envVariables env.VarMappable, userType UserType) DBConfig {
 	login, password := getCredentials(envVariables, userType)
 	dbCoCfg := DBConfig{
 		UserType:     userType,
@@ -61,7 +61,7 @@ func createConnexionConfigWithUserType(serverconf config.ServerConf, envVariable
 	return dbCoCfg
 }
 
-func initDBConfig(serverconf config.ServerConf, envVariables env.VarMappable) ([]DBConfig, error) {
+func initDBConfig(serverconf config.ConfMappable, envVariables env.VarMappable) ([]DBConfig, error) {
 	var errs []error
 	var dbConfigs []DBConfig
 	for i := range MaxUserType {
