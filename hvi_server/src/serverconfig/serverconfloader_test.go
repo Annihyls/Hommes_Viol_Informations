@@ -8,6 +8,39 @@ import (
 )
 
 func TestLoad(t *testing.T) {
+	t.Run("must fail if one or more parameter is nil", func(t *testing.T) {
+		_, err := Load(nil, nil, nil)
+		if err == nil {
+			t.Error("must fail")
+		}
+		m := &mock.ConfFile{}
+		_, err = Load(m, nil, nil)
+		if err == nil {
+			t.Error("must fail")
+		}
+		ev := mock.NewVarMap()
+		_, err = Load(nil, ev, nil)
+		if err == nil {
+			t.Error("must fail")
+		}
+		_, err = Load(m, ev, nil)
+		if err == nil {
+			t.Error("must fail")
+		}
+		lgr := mock.NewHVILogger()
+		_, err = Load(nil, nil, lgr)
+		if err == nil {
+			t.Error("must fail")
+		}
+		_, err = Load(nil, ev, lgr)
+		if err == nil {
+			t.Error("must fail")
+		}
+		_, err = Load(m, nil, lgr)
+		if err == nil {
+			t.Error("must fail")
+		}
+	})
 	t.Run("must fail when open file failed", func(t *testing.T) {
 		m := &mock.ConfFile{
 			OpenErr: errors.New("cannot open file"),

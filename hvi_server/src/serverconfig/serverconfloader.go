@@ -43,6 +43,15 @@ func strToKey(str string) (Key, error) {
 
 func Load(fileReader file.Reader, envVariables env.VarMappable, hviLog logger.Loggable) (ServerConf, error) {
 	var serverConf ServerConf
+	if fileReader == nil {
+		return serverConf, fmt.Errorf("fileReader must not be nil")
+	}
+	if envVariables == nil {
+		return serverConf, fmt.Errorf("envVariables must not be nil")
+	}
+	if hviLog == nil {
+		return serverConf, fmt.Errorf("hviLog must not be nil")
+	}
 	confPath := envVariables.Get(env.HVIServerConfiguration)
 	err := fileReader.Open(confPath)
 	if err != nil {
