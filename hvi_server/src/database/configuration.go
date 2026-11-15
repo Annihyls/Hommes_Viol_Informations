@@ -16,12 +16,6 @@ const (
 	POSTGRES
 )
 
-var userTypeName = map[UserType]string{
-	EXTERNAL: "External user",
-	INTERNAL: "Internal user",
-	POSTGRES: "Postgres user",
-}
-
 type DBConfig struct {
 	UserType     UserType
 	DatabaseName string

@@ -9,6 +9,12 @@ import (
 	"hvi_server/utils/logger"
 )
 
+var userTypeName = map[UserType]string{
+	EXTERNAL: "External user",
+	INTERNAL: "Internal user",
+	POSTGRES: "Postgres user",
+}
+
 func createInstances(dbConfigs []DBConfig, hviLog logger.Loggable) ([]Instanciable, error) {
 	instances := make([]Instanciable, MaxUserType)
 	for i := range MaxUserType {
