@@ -1,6 +1,6 @@
-package mock
+package config
 
-type ConfFile struct {
+type mockConfFile struct {
 	OpenErr error
 
 	CloseErr error
@@ -11,19 +11,19 @@ type ConfFile struct {
 	ReadLineErr error
 }
 
-func (m *ConfFile) Open(path string) error {
+func (m *mockConfFile) Open(path string) error {
 	return m.OpenErr
 }
 
-func (m *ConfFile) Close() error {
+func (m *mockConfFile) Close() error {
 	return m.CloseErr
 }
 
-func (m *ConfFile) CanReadLine() bool {
+func (m *mockConfFile) CanReadLine() bool {
 	return m.ReadLineIteration < len(m.ReadLineStr)
 }
 
-func (m *ConfFile) ReadLine() (string, error) {
+func (m *mockConfFile) ReadLine() (string, error) {
 	result := ""
 	var err error = nil
 	if m.ReadLineIteration < len(m.ReadLineStr) {

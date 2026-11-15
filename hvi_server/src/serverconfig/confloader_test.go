@@ -3,7 +3,6 @@ package config
 import (
 	"errors"
 	env "hvi_server/environnement"
-	"hvi_server/testutils/mock"
 	"testing"
 )
 
@@ -13,12 +12,12 @@ func TestLoad(t *testing.T) {
 		if err == nil {
 			t.Error("must fail")
 		}
-		m := &mock.ConfFile{}
+		m := &mockConfFile{}
 		_, err = Load(m, nil, nil)
 		if err == nil {
 			t.Error("must fail")
 		}
-		ev := mock.NewVarMap()
+		ev := CreateMockVarMap()
 		_, err = Load(nil, ev, nil)
 		if err == nil {
 			t.Error("must fail")
@@ -27,7 +26,7 @@ func TestLoad(t *testing.T) {
 		if err == nil {
 			t.Error("must fail")
 		}
-		lgr := mock.NewHVILogger()
+		lgr := CreateMockHVILogger()
 		_, err = Load(nil, nil, lgr)
 		if err == nil {
 			t.Error("must fail")
@@ -42,11 +41,11 @@ func TestLoad(t *testing.T) {
 		}
 	})
 	t.Run("must fail when open file failed", func(t *testing.T) {
-		m := &mock.ConfFile{
+		m := &mockConfFile{
 			OpenErr: errors.New("cannot open file"),
 		}
-		ev := mock.NewVarMap()
-		lgr := mock.NewHVILogger()
+		ev := CreateMockVarMap()
+		lgr := CreateMockHVILogger()
 		_, err := Load(m, ev, lgr)
 		if err == nil {
 			t.Error("must fail")
@@ -54,13 +53,13 @@ func TestLoad(t *testing.T) {
 	})
 
 	t.Run("must fail with readline error", func(t *testing.T) {
-		m := &mock.ConfFile{
+		m := &mockConfFile{
 			ReadLineIteration: 0,
 			ReadLineStr:       []string{""},
 			ReadLineErr:       errors.New("cannot close file"),
 		}
-		ev := mock.NewVarMap()
-		lgr := mock.NewHVILogger()
+		ev := CreateMockVarMap()
+		lgr := CreateMockHVILogger()
 		_, err := Load(m, ev, lgr)
 		if err == nil {
 			t.Error("must fail")
@@ -68,12 +67,12 @@ func TestLoad(t *testing.T) {
 	})
 
 	t.Run("must fail with parsing error", func(t *testing.T) {
-		m := &mock.ConfFile{
+		m := &mockConfFile{
 			ReadLineIteration: 0,
 			ReadLineStr:       []string{"toto tata"},
 		}
-		ev := mock.NewVarMap()
-		lgr := mock.NewHVILogger()
+		ev := CreateMockVarMap()
+		lgr := CreateMockHVILogger()
 		_, err := Load(m, ev, lgr)
 		if err == nil {
 			t.Error("must fail")
@@ -87,13 +86,13 @@ func TestLoad(t *testing.T) {
 			"config=toto",
 		}
 
-		m := &mock.ConfFile{
+		m := &mockConfFile{
 			ReadLineIteration: 0,
 			ReadLineStr:       rlStrs,
 		}
-		ev := mock.NewVarMap()
+		ev := CreateMockVarMap()
 		ev.Set(env.HVIServerConfiguration, "toto")
-		lgr := mock.NewHVILogger()
+		lgr := CreateMockHVILogger()
 		_, err := Load(m, ev, lgr)
 		if err != nil {
 			t.Error("must succeed")
@@ -125,13 +124,13 @@ func TestConfigGet(t *testing.T) {
 		rlStrs = append(rlStrs, string(k)+" = "+v)
 	}
 
-	m := &mock.ConfFile{
+	m := &mockConfFile{
 		ReadLineIteration: 0,
 		ReadLineStr:       rlStrs,
 	}
-	ev := mock.NewVarMap()
+	ev := CreateMockVarMap()
 	ev.Set(env.HVIServerConfiguration, "toto")
-	lgr := mock.NewHVILogger()
+	lgr := CreateMockHVILogger()
 	config, err := Load(m, ev, lgr)
 	if err != nil {
 		t.Error("must succeed")
