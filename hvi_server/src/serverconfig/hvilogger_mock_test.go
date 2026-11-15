@@ -4,12 +4,6 @@ type mockHVILogger struct {
 	// Nothing to implements
 }
 
-func CreateMockHVILogger() mockHVILogger {
-	return mockHVILogger{
-		// Nothing to implements
-	}
-}
-
 func (log mockHVILogger) Info(format string, args ...any) {
 	// Nothing to implements
 }

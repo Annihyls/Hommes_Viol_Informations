@@ -17,7 +17,7 @@ func TestLoad(t *testing.T) {
 		if err == nil {
 			t.Error("must fail")
 		}
-		ev := CreateMockVarMap()
+		ev := mockVarMap{}
 		_, err = Load(nil, ev, nil)
 		if err == nil {
 			t.Error("must fail")
@@ -26,7 +26,7 @@ func TestLoad(t *testing.T) {
 		if err == nil {
 			t.Error("must fail")
 		}
-		lgr := CreateMockHVILogger()
+		lgr := mockHVILogger{}
 		_, err = Load(nil, nil, lgr)
 		if err == nil {
 			t.Error("must fail")
@@ -44,8 +44,8 @@ func TestLoad(t *testing.T) {
 		m := &mockConfFile{
 			OpenErr: errors.New("cannot open file"),
 		}
-		ev := CreateMockVarMap()
-		lgr := CreateMockHVILogger()
+		ev := mockVarMap{}
+		lgr := mockHVILogger{}
 		_, err := Load(m, ev, lgr)
 		if err == nil {
 			t.Error("must fail")
@@ -58,8 +58,8 @@ func TestLoad(t *testing.T) {
 			ReadLineStr:       []string{""},
 			ReadLineErr:       errors.New("cannot close file"),
 		}
-		ev := CreateMockVarMap()
-		lgr := CreateMockHVILogger()
+		ev := mockVarMap{}
+		lgr := mockHVILogger{}
 		_, err := Load(m, ev, lgr)
 		if err == nil {
 			t.Error("must fail")
@@ -71,8 +71,8 @@ func TestLoad(t *testing.T) {
 			ReadLineIteration: 0,
 			ReadLineStr:       []string{"toto tata"},
 		}
-		ev := CreateMockVarMap()
-		lgr := CreateMockHVILogger()
+		ev := mockVarMap{}
+		lgr := mockHVILogger{}
 		_, err := Load(m, ev, lgr)
 		if err == nil {
 			t.Error("must fail")
@@ -90,9 +90,12 @@ func TestLoad(t *testing.T) {
 			ReadLineIteration: 0,
 			ReadLineStr:       rlStrs,
 		}
-		ev := CreateMockVarMap()
-		ev.Set(env.HVIServerConfiguration, "toto")
-		lgr := CreateMockHVILogger()
+		ev := mockVarMap{
+			content: map[env.Key]string{
+				env.HVIServerConfiguration: "toto",
+			},
+		}
+		lgr := mockHVILogger{}
 		_, err := Load(m, ev, lgr)
 		if err != nil {
 			t.Error("must succeed")
@@ -128,9 +131,12 @@ func TestConfigGet(t *testing.T) {
 		ReadLineIteration: 0,
 		ReadLineStr:       rlStrs,
 	}
-	ev := CreateMockVarMap()
-	ev.Set(env.HVIServerConfiguration, "toto")
-	lgr := CreateMockHVILogger()
+	ev := mockVarMap{
+		content: map[env.Key]string{
+			env.HVIServerConfiguration: "toto",
+		},
+	}
+	lgr := mockHVILogger{}
 	config, err := Load(m, ev, lgr)
 	if err != nil {
 		t.Error("must succeed")
