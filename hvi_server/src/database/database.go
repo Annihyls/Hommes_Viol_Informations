@@ -9,7 +9,7 @@ import (
 	"hvi_server/utils/logger"
 )
 
-func createInstances(dbConfigs []DBConfig) ([]Instanciable, error) {
+func createInstances(dbConfigs []DBConfig, hviLog logger.Loggable) ([]Instanciable, error) {
 	instances := make([]Instanciable, MaxUserType)
 	for i := range MaxUserType {
 		instances[i] = createDBInstance(dbConfigs[i])
@@ -18,7 +18,7 @@ func createInstances(dbConfigs []DBConfig) ([]Instanciable, error) {
 			for j := i - 1; i >= 0; j-- {
 				errfatal := instances[j].CloseDBConnection()
 				if errfatal != nil {
-					logger.Fatal(
+					hviLog.Fatal(
 						"Fail to close connection for %s: %v",
 						userTypeName[UserType(j)], errfatal)
 
@@ -30,12 +30,12 @@ func createInstances(dbConfigs []DBConfig) ([]Instanciable, error) {
 	return instances, nil
 }
 
-func Init(serverconf config.ServerConf, envVariables env.VarMappable) ([]Instanciable, error) {
+func Init(serverconf config.ServerConf, envVariables env.VarMappable, hviLog logger.Loggable) ([]Instanciable, error) {
 	dbConfigs, err := initDBConfig(serverconf, envVariables)
 	if err != nil {
 		return nil, fmt.Errorf("fail to init configuration for: %w", err)
 	}
-	instances, err := createInstances(dbConfigs)
+	instances, err := createInstances(dbConfigs, hviLog)
 	if err != nil {
 		return nil, fmt.Errorf("fail to init connection for: %w", err)
 	}

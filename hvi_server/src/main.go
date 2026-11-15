@@ -15,26 +15,27 @@ import (
 )
 
 func main() {
-	logger.Info("Server starting boot...")
+	hvi_log := logger.NewHVILogger()
+	hvi_log.Info("Server starting boot...")
 	envVarMap, envErr := env.CreateVarMap()
 	if envErr != nil {
-		logger.Fatal("Fail to retrieve environment variables: %v", envErr)
+		hvi_log.Fatal("Fail to retrieve environment variables: %v", envErr)
 	}
-	logger.Info("environnement variables retrieved")
+	hvi_log.Info("environnement variables retrieved")
 	cfc := config.NewServerConfFile()
-	serverconf, cfgErr := config.Load(cfc, envVarMap)
+	serverconf, cfgErr := config.Load(cfc, envVarMap, hvi_log)
 	if cfgErr != nil {
-		logger.Fatal("Fail to load configuration: %v", cfgErr)
+		hvi_log.Fatal("Fail to load configuration: %v", cfgErr)
 	}
-	logger.Info("hvi_server.conf loaded")
+	hvi_log.Info("hvi_server.conf loaded")
 
-	instances, dbErr := database.Init(serverconf, envVarMap)
+	instances, dbErr := database.Init(serverconf, envVarMap, hvi_log)
 	if dbErr != nil {
-		logger.Fatal("Fail to open instances in database: %v", dbErr)
+		hvi_log.Fatal("Fail to open instances in database: %v", dbErr)
 	}
-	logger.Info("Databases connections opened")
+	hvi_log.Info("Databases connections opened")
 	routes.Init(serverconf)
-	logger.Info("Routes created")
+	hvi_log.Info("Routes created")
 	srv := &http.Server{
 		Addr: "[::1]:8080",
 	}
@@ -42,11 +43,11 @@ func main() {
 	go func() {
 		if err := srv.ListenAndServe(); err != nil &&
 			err != http.ErrServerClosed {
-			logger.Error("%v\n", err)
+			hvi_log.Error("%v\n", err)
 			return
 		}
 	}()
-	logger.Info("Server started at: http://[::1]:8080")
+	hvi_log.Info("Server started at: http://[::1]:8080")
 
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
@@ -56,12 +57,12 @@ func main() {
 	defer cancel()
 
 	if err := srv.Shutdown(ctx); err != nil {
-		logger.Fatal("Fail to shutdown server: %v", err)
+		hvi_log.Fatal("Fail to shutdown server: %v", err)
 	}
 
 	if err := database.Close(instances); err != nil {
-		logger.Fatal("Fail to close instances in database: %v", err)
+		hvi_log.Fatal("Fail to close instances in database: %v", err)
 	}
-	logger.Info("All database connections closed")
-	logger.Info("Server stopped")
+	hvi_log.Info("All database connections closed")
+	hvi_log.Info("Server stopped")
 }

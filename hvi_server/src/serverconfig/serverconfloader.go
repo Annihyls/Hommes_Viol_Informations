@@ -41,7 +41,7 @@ func strToKey(str string) (Key, error) {
 	return key, err
 }
 
-func Load(fileReader file.Reader, envVariables env.VarMappable) (ServerConf, error) {
+func Load(fileReader file.Reader, envVariables env.VarMappable, hviLog logger.Loggable) (ServerConf, error) {
 	var serverConf ServerConf
 	confPath := envVariables.Get(env.HVIServerConfiguration)
 	err := fileReader.Open(confPath)
@@ -67,7 +67,7 @@ func Load(fileReader file.Reader, envVariables env.VarMappable) (ServerConf, err
 		}
 		key, err := strToKey(strings.TrimSpace(strKey))
 		if err != nil {
-			logger.Warning("unknown key: %v", err)
+			hviLog.Warning("unknown key: %v", err)
 		} else {
 			serverConf.content[key] = strings.TrimSpace(strVal)
 		}
