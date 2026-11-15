@@ -23,18 +23,18 @@ func main() {
 	}
 	hviLog.Info("environnement variables retrieved")
 	cfc := config.NewConfFileReader()
-	serverconf, cfgErr := config.Load(cfc, envVarMap, hviLog)
+	confmap, cfgErr := config.Load(cfc, envVarMap, hviLog)
 	if cfgErr != nil {
 		hviLog.Fatal("Fail to load configuration: %v", cfgErr)
 	}
 	hviLog.Info("hvi_server.conf loaded")
 
-	instances, dbErr := database.Init(serverconf, envVarMap, hviLog)
+	instances, dbErr := database.Init(confmap, envVarMap, hviLog)
 	if dbErr != nil {
 		hviLog.Fatal("Fail to open instances in database: %v", dbErr)
 	}
 	hviLog.Info("Databases connections opened")
-	routes.Init(serverconf)
+	routes.Init(confmap)
 	hviLog.Info("Routes created")
 	srv := &http.Server{
 		Addr: "[::1]:8080",

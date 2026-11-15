@@ -48,24 +48,24 @@ func getCredentials(envVariables env.VarMappable, userType UserType) (string, se
 	return login, password
 }
 
-func createConnexionConfigWithUserType(serverconf config.ConfMappable, envVariables env.VarMappable, userType UserType) DBConfig {
+func createConnexionConfigWithUserType(confmap config.ConfMappable, envVariables env.VarMappable, userType UserType) DBConfig {
 	login, password := getCredentials(envVariables, userType)
 	dbCoCfg := DBConfig{
 		UserType:     userType,
-		Host:         serverconf.Get(config.DatabaseHost),
-		Port:         serverconf.Get(config.DatabasePort),
-		DatabaseName: serverconf.Get(config.DatabaseName),
+		Host:         confmap.Get(config.DatabaseHost),
+		Port:         confmap.Get(config.DatabasePort),
+		DatabaseName: confmap.Get(config.DatabaseName),
 		Login:        login,
 		Password:     password,
 	}
 	return dbCoCfg
 }
 
-func initDBConfig(serverconf config.ConfMappable, envVariables env.VarMappable) ([]DBConfig, error) {
+func initDBConfig(confmap config.ConfMappable, envVariables env.VarMappable) ([]DBConfig, error) {
 	var errs []error
 	var dbConfigs []DBConfig
 	for i := range MaxUserType {
-		dbConfig := createConnexionConfigWithUserType(serverconf, envVariables, UserType(i))
+		dbConfig := createConnexionConfigWithUserType(confmap, envVariables, UserType(i))
 		dbConfigs = append(dbConfigs, dbConfig)
 	}
 	return dbConfigs, errors.Join(errs...)

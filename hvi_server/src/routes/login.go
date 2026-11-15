@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 )
 
-func setLoginPage(serverconfig config.ConfMap) {
+func setLoginPage(confmap config.ConfMappable) {
 	url := "/login"
-	tmplPath := filepath.Join(serverconfig.Get(config.TemplateDirPath), "login.html")
+	tmplPath := filepath.Join(confmap.Get(config.TemplateDirPath), "login.html")
 	tmpl := template.Must(template.ParseFiles(tmplPath))
 	http.HandleFunc(url, func(w http.ResponseWriter, req *http.Request) {
 		err := tmpl.Execute(w, nil)

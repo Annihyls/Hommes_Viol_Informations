@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 )
 
-func setHomePage(serverconfig config.ConfMap) {
-	tmplPath := filepath.Join(serverconfig.Get(config.TemplateDirPath), "home.html")
+func setHomePage(confmap config.ConfMappable) {
+	tmplPath := filepath.Join(confmap.Get(config.TemplateDirPath), "home.html")
 	tmpl := template.Must(template.ParseFiles(tmplPath))
 	http.HandleFunc("/", func(w http.ResponseWriter, req *http.Request) {
 		err := tmpl.Execute(w, nil)

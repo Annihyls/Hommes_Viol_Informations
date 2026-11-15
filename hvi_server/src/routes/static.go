@@ -5,7 +5,7 @@ import (
 	"net/http"
 )
 
-func staticFilesInit(serverconfig config.ConfMap) {
-	fileServer := http.FileServer(http.Dir(serverconfig.Get(config.StaticDirPath)))
+func staticFilesInit(confmap config.ConfMappable) {
+	fileServer := http.FileServer(http.Dir(confmap.Get(config.StaticDirPath)))
 	http.Handle("/css/", fileServer)
 }
