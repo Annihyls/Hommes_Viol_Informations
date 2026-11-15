@@ -22,7 +22,7 @@ func main() {
 		hviLog.Fatal("Fail to retrieve environment variables: %v", envErr)
 	}
 	hviLog.Info("environnement variables retrieved")
-	cfc := config.NewServerConfFile()
+	cfc := config.NewConfFileReader()
 	serverconf, cfgErr := config.Load(cfc, envVarMap, hviLog)
 	if cfgErr != nil {
 		hviLog.Fatal("Fail to load configuration: %v", cfgErr)

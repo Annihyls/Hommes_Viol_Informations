@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 )
 
-func setLoginPage(serverconfig config.ServerConf) {
+func setLoginPage(serverconfig config.ConfMap) {
 	url := "/login"
 	tmplPath := filepath.Join(serverconfig.Get(config.TemplateDirPath), "login.html")
 	tmpl := template.Must(template.ParseFiles(tmplPath))

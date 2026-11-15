@@ -6,29 +6,29 @@ import (
 	"os"
 )
 
-type ServerConfFile struct {
+type ConfFileReader struct {
 	file    *os.File
 	scanner *bufio.Scanner
 }
 
-func NewServerConfFile() *ServerConfFile {
-	return &ServerConfFile{
+func NewConfFileReader() *ConfFileReader {
+	return &ConfFileReader{
 		file:    nil,
 		scanner: nil,
 	}
 }
 
-func (cf *ServerConfFile) Open(path string) error {
+func (cf *ConfFileReader) Open(path string) error {
 	var err error
 	cf.file, err = os.Open(path)
 	return err
 }
 
-func (cf *ServerConfFile) Close() error {
+func (cf *ConfFileReader) Close() error {
 	return cf.file.Close()
 }
 
-func (cf *ServerConfFile) CanReadLine() bool {
+func (cf *ConfFileReader) CanReadLine() bool {
 	if cf.file == nil {
 		return false
 	}
@@ -38,7 +38,7 @@ func (cf *ServerConfFile) CanReadLine() bool {
 	return cf.scanner.Scan()
 }
 
-func (cf *ServerConfFile) ReadLine() (string, error) {
+func (cf *ConfFileReader) ReadLine() (string, error) {
 	if cf.file == nil {
 		return "", fmt.Errorf("undefined file")
 	}

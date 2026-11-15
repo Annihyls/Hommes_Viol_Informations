@@ -41,30 +41,30 @@ func strToKey(str string) (Key, error) {
 	return key, err
 }
 
-func Load(fileReader file.Reader, envVariables env.VarMappable, hviLog logger.Loggable) (ServerConf, error) {
-	var serverConf ServerConf
+func Load(fileReader file.Reader, envVariables env.VarMappable, hviLog logger.Loggable) (ConfMap, error) {
+	var confMap ConfMap
 	if fileReader == nil {
-		return serverConf, fmt.Errorf("fileReader must not be nil")
+		return confMap, fmt.Errorf("fileReader must not be nil")
 	}
 	if envVariables == nil {
-		return serverConf, fmt.Errorf("envVariables must not be nil")
+		return confMap, fmt.Errorf("envVariables must not be nil")
 	}
 	if hviLog == nil {
-		return serverConf, fmt.Errorf("hviLog must not be nil")
+		return confMap, fmt.Errorf("hviLog must not be nil")
 	}
 	confPath := envVariables.Get(env.HVIServerConfiguration)
 	err := fileReader.Open(confPath)
 	if err != nil {
-		return serverConf, fmt.Errorf("unable to open configuration file: %w", err)
+		return confMap, fmt.Errorf("unable to open configuration file: %w", err)
 	}
 	defer fileReader.Close()
-	serverConf = ServerConf{
+	confMap = ConfMap{
 		content: make(map[Key]string),
 	}
 	for fileReader.CanReadLine() {
 		line, err := fileReader.ReadLine()
 		if err != nil {
-			return serverConf, fmt.Errorf("unable to parse file: %w", err)
+			return confMap, fmt.Errorf("unable to parse file: %w", err)
 		}
 		trimedLine := strings.TrimSpace(line)
 		if trimedLine == "" || strings.HasPrefix(trimedLine, "#") {
@@ -72,14 +72,14 @@ func Load(fileReader file.Reader, envVariables env.VarMappable, hviLog logger.Lo
 		}
 		strKey, strVal, ok := strings.Cut(trimedLine, "=")
 		if !ok {
-			return serverConf, fmt.Errorf("invalid line: %q", trimedLine)
+			return confMap, fmt.Errorf("invalid line: %q", trimedLine)
 		}
 		key, err := strToKey(strings.TrimSpace(strKey))
 		if err != nil {
 			hviLog.Warning("unknown key: %v", err)
 		} else {
-			serverConf.content[key] = strings.TrimSpace(strVal)
+			confMap.content[key] = strings.TrimSpace(strVal)
 		}
 	}
-	return serverConf, nil
+	return confMap, nil
 }

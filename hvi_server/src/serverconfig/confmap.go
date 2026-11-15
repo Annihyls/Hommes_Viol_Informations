@@ -1,9 +1,9 @@
 package config
 
-type ServerConf struct {
+type ConfMap struct {
 	content map[Key]string
 }
 
-func (c ServerConf) Get(key Key) string {
+func (c ConfMap) Get(key Key) string {
 	return c.content[key]
 }
