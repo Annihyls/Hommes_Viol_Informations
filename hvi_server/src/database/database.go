@@ -5,9 +5,28 @@ import (
 	"errors"
 	"fmt"
 	env "hvi_server/environnement"
+	"hvi_server/security"
 	config "hvi_server/serverconfig"
 	"hvi_server/utils/logger"
 )
+
+type UserType int
+
+const MaxUserType = 3
+const (
+	EXTERNAL UserType = iota
+	INTERNAL
+	POSTGRES
+)
+
+type DBConfig struct {
+	UserType     UserType
+	DatabaseName string
+	Host         string
+	Port         string
+	Login        string
+	Password     security.SecureString
+}
 
 var userTypeName = map[UserType]string{
 	EXTERNAL: "External user",
@@ -15,25 +34,34 @@ var userTypeName = map[UserType]string{
 	POSTGRES: "Postgres user",
 }
 
-func createInstances(dbConfigs []DBConfig, hviLog logger.Loggable) ([]Instanciable, error) {
-	instances := make([]Instanciable, MaxUserType)
-	for i := range MaxUserType {
-		instances[i] = NewDBInstance(dbConfigs[i])
-		err := instances[i].OpenConnection()
-		if err != nil {
-			for j := i - 1; i >= 0; j-- {
-				errfatal := instances[j].CloseConnection()
-				if errfatal != nil {
-					hviLog.Fatal(
-						"Fail to close connection for %s: %v",
-						userTypeName[UserType(j)], errfatal)
-
-				}
-			}
-			return instances, fmt.Errorf("%s: %w", userTypeName[UserType(i)], err)
-		}
+func getCredentials(envVariables env.VarMappable, userType UserType) (string, security.SecureString) {
+	var login string
+	var password security.SecureString
+	switch userType {
+	case POSTGRES:
+		login = envVariables.Get(env.UserPostgresLogin)
+		password = envVariables.SecureGet(env.UserPostgresPassword)
+	case INTERNAL:
+		login = envVariables.Get(env.UserInternalLogin)
+		password = envVariables.SecureGet(env.UserInternalPassword)
+	default:
+		login = envVariables.Get(env.UserExternalLogin)
+		password = envVariables.SecureGet(env.UserExternalPassword)
 	}
-	return instances, nil
+	return login, password
+}
+
+func createDBConfig(confmap config.ConfMappable, envVariables env.VarMappable, userType UserType) DBConfig {
+	login, password := getCredentials(envVariables, userType)
+	dbCoCfg := DBConfig{
+		UserType:     userType,
+		Host:         confmap.Get(config.DatabaseHost),
+		Port:         confmap.Get(config.DatabasePort),
+		DatabaseName: confmap.Get(config.DatabaseName),
+		Login:        login,
+		Password:     password,
+	}
+	return dbCoCfg
 }
 
 func Init(serverconf config.ConfMappable, envVariables env.VarMappable, hviLog logger.Loggable) ([]Instanciable, error) {
@@ -46,19 +74,27 @@ func Init(serverconf config.ConfMappable, envVariables env.VarMappable, hviLog l
 	if hviLog == nil {
 		return nil, fmt.Errorf("hviLog is nil")
 	}
-
-	dbConfigs, err := initDBConfig(serverconf, envVariables)
-	if err != nil {
-		return nil, fmt.Errorf("fail to init configuration for: %w", err)
-	}
-	instances, err := createInstances(dbConfigs, hviLog)
-	if err != nil {
-		return nil, fmt.Errorf("fail to init connection for: %w", err)
+	instances := make([]Instanciable, MaxUserType)
+	for i := range MaxUserType {
+		userType := UserType(i)
+		dbConfig := createDBConfig(serverconf, envVariables, userType)
+		instances[i] = NewDBInstance(dbConfig)
+		err := instances[i].OpenConnection()
+		if err != nil {
+			for j := i; j > 0; j-- {
+				errFatal := instances[i].CloseConnection()
+				if errFatal != nil {
+					hviLog.Fatal("Fail to close connection for %s: %v",
+						userTypeName[UserType(j)], errFatal)
+				}
+			}
+			return instances, fmt.Errorf("%s: %w", userTypeName[userType], err)
+		}
 	}
 	return instances, nil
 }
 
-func instancesClose(instances []Instanciable) error {
+func Close(instances []Instanciable) error {
 	var errs []error
 	for i := range MaxUserType {
 		err := instances[i].CloseConnection()
@@ -67,12 +103,4 @@ func instancesClose(instances []Instanciable) error {
 		}
 	}
 	return errors.Join(errs...)
-}
-
-func Close(instances []Instanciable) error {
-	err := instancesClose(instances)
-	if err != nil {
-		return fmt.Errorf("fail to close: %w", err)
-	}
-	return nil
 }
