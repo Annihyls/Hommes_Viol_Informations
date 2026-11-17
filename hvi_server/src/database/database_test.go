@@ -1,19 +1,46 @@
 package database
 
 import (
-	config "hvi_server/serverconfig"
 	"testing"
 )
 
 func TestInit(t *testing.T) {
-	t.Run("must titi", func(t *testing.T) {
-		mcm := mockConfMap{
-			content: map[config.Key]string{
-				config.ServerHost: "titi",
-			},
+	t.Run("must fail if one or more parameter is nil", func(t *testing.T) {
+		_, err := Init(nil, nil, nil)
+		if err == nil {
+			t.Error("must fail")
 		}
-		if mcm.Get(config.ServerHost) == "toto" {
-			t.Error("NOOOOO")
+		mcm := mockConfMap{}
+		_, err = Init(mcm, nil, nil)
+		if err == nil {
+			t.Error("must fail")
+		}
+		ev := mockVarMap{}
+		_, err = Init(nil, ev, nil)
+		if err == nil {
+			t.Error("must fail")
+		}
+		_, err = Init(mcm, ev, nil)
+		if err == nil {
+			t.Error("must fail")
+		}
+		lgr := mockHVILogger{}
+		_, err = Init(nil, nil, lgr)
+		if err == nil {
+			t.Error("must fail")
+		}
+		_, err = Init(nil, ev, lgr)
+		if err == nil {
+			t.Error("must fail")
+		}
+		_, err = Init(mcm, nil, lgr)
+		if err == nil {
+			t.Error("must fail")
 		}
 	})
+	/*t.Run("must work", func(t *testing.T) {
+		mcm := mockConfMap{}
+		ev := mockVarMap{}
+		lgr := mockHVILogger{}
+	})*/
 }

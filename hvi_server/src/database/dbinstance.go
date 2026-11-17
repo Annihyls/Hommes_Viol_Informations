@@ -16,14 +16,14 @@ type DBInstance struct {
 	dbConnection *sql.DB
 }
 
-func createDBInstance(dbConfig DBConfig) *DBInstance {
+func NewDBInstance(dbConfig DBConfig) *DBInstance {
 	return &DBInstance{
 		config:       dbConfig,
 		dbConnection: nil,
 	}
 }
 
-func (inst *DBInstance) OpenDBConnection() error {
+func (inst *DBInstance) OpenConnection() error {
 	strConnection := fmt.Sprintf(connectionStr,
 		inst.config.Host, inst.config.Port, inst.config.Login,
 		security.GetSecureStringContent(&inst.config.Password),
@@ -34,7 +34,9 @@ func (inst *DBInstance) OpenDBConnection() error {
 	if err != nil {
 		return fmt.Errorf("fail to open database connection: %w", err)
 	}
-	if err := inst.dbConnection.Ping(); err != nil {
+	err = inst.dbConnection.Ping()
+	if err != nil {
+		inst.CloseConnection()
 		return fmt.Errorf("fail to ping database: %w", err)
 	}
 	inst.dbConnection.SetConnMaxLifetime(time.Minute * 5)
@@ -44,7 +46,7 @@ func (inst *DBInstance) OpenDBConnection() error {
 	return nil
 }
 
-func (inst *DBInstance) CloseDBConnection() error {
+func (inst *DBInstance) CloseConnection() error {
 	err := inst.dbConnection.Close()
 	if err != nil {
 		return fmt.Errorf("error closing database : %w", err)
