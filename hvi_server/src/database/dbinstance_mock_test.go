@@ -5,10 +5,10 @@ type mockDBInstance struct {
 	CloseConnectionErr error
 }
 
-func (m mockDBInstance) OpenConnection() error {
+func (m *mockDBInstance) OpenConnection() error {
 	return m.OpenConnectionErr
 }
 
-func (m mockDBInstance) CloseConnection() error {
+func (m *mockDBInstance) CloseConnection() error {
 	return m.CloseConnectionErr
 }

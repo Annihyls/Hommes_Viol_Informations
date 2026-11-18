@@ -7,7 +7,6 @@ import (
 	env "hvi_server/environnement"
 	"hvi_server/security"
 	config "hvi_server/serverconfig"
-	"hvi_server/utils/logger"
 )
 
 type UserType int
@@ -69,7 +68,6 @@ type DBInstanceFactory func(DBConfig) Instanciable
 func Init(
 	serverconf config.ConfMappable,
 	envVariables env.VarMappable,
-	hviLog logger.Loggable,
 	dbFactory DBInstanceFactory,
 ) ([]Instanciable, error) {
 	if serverconf == nil {
@@ -77,9 +75,6 @@ func Init(
 	}
 	if envVariables == nil {
 		return nil, fmt.Errorf("environnement variables is nil")
-	}
-	if hviLog == nil {
-		return nil, fmt.Errorf("hviLog is nil")
 	}
 	if dbFactory == nil {
 		return nil, fmt.Errorf("dbFactory is nil")
@@ -91,20 +86,24 @@ func Init(
 		instances[i] = dbFactory(dbConfig)
 		err := instances[i].OpenConnection()
 		if err != nil {
-			for j := i; j > 0; j-- {
-				errFatal := instances[i].CloseConnection()
+			var errFatals []error
+			for j := range i {
+				errFatal := instances[j].CloseConnection()
 				if errFatal != nil {
-					hviLog.Fatal("Fail to close connection for %s: %v",
-						userTypeName[UserType(j)], errFatal)
+					errFatals = append(errFatals, fmt.Errorf("fail to close connection for %s: %v",
+						userTypeName[UserType(j)], errFatal))
 				}
 			}
-			return instances, fmt.Errorf("%s: %w", userTypeName[userType], err)
+			return instances, fmt.Errorf("%s: %w %w", userTypeName[userType], err, errors.Join(errFatals...))
 		}
 	}
 	return instances, nil
 }
 
 func Close(instances []Instanciable) error {
+	if instances == nil {
+		return fmt.Errorf("instances is nil")
+	}
 	var errs []error
 	for i := range MaxUserType {
 		err := instances[i].CloseConnection()

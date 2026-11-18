@@ -32,7 +32,6 @@ func main() {
 	instances, dbErr := database.Init(
 		confmap,
 		envVarMap,
-		hviLog,
 		func(config database.DBConfig) database.Instanciable {
 			return database.NewDBInstance(config)
 		},
