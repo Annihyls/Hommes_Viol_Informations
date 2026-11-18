@@ -81,6 +81,9 @@ func Init(
 	if hviLog == nil {
 		return nil, fmt.Errorf("hviLog is nil")
 	}
+	if dbFactory == nil {
+		return nil, fmt.Errorf("dbFactory is nil")
+	}
 	instances := make([]Instanciable, MaxUserType)
 	for i := range MaxUserType {
 		userType := UserType(i)
