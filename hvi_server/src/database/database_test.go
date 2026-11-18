@@ -38,9 +38,13 @@ func TestInit(t *testing.T) {
 			t.Error("must fail")
 		}
 	})
-	/*t.Run("must work", func(t *testing.T) {
+	t.Run("must work", func(t *testing.T) {
 		mcm := mockConfMap{}
 		ev := mockVarMap{}
 		lgr := mockHVILogger{}
-	})*/
+		_, err := Init(mcm, ev, lgr)
+		if err != nil {
+			t.Error("must")
+		}
+	})
 }

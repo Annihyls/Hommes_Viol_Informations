@@ -64,7 +64,14 @@ func createDBConfig(confmap config.ConfMappable, envVariables env.VarMappable, u
 	return dbCoCfg
 }
 
-func Init(serverconf config.ConfMappable, envVariables env.VarMappable, hviLog logger.Loggable) ([]Instanciable, error) {
+type DBInstanceFactory func(DBConfig) Instanciable
+
+func Init(
+	serverconf config.ConfMappable,
+	envVariables env.VarMappable,
+	hviLog logger.Loggable,
+	dbFactory DBInstanceFactory,
+) ([]Instanciable, error) {
 	if serverconf == nil {
 		return nil, fmt.Errorf("server configuration is nil")
 	}
@@ -78,7 +85,7 @@ func Init(serverconf config.ConfMappable, envVariables env.VarMappable, hviLog l
 	for i := range MaxUserType {
 		userType := UserType(i)
 		dbConfig := createDBConfig(serverconf, envVariables, userType)
-		instances[i] = NewDBInstance(dbConfig)
+		instances[i] = dbFactory(dbConfig)
 		err := instances[i].OpenConnection()
 		if err != nil {
 			for j := i; j > 0; j-- {

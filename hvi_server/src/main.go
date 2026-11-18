@@ -29,7 +29,14 @@ func main() {
 	}
 	hviLog.Info("hvi_server.conf loaded")
 
-	instances, dbErr := database.Init(confmap, envVarMap, hviLog)
+	instances, dbErr := database.Init(
+		confmap,
+		envVarMap,
+		hviLog,
+		func(config database.DBConfig) database.Instanciable {
+			return database.NewDBInstance(config)
+		},
+	)
 	if dbErr != nil {
 		hviLog.Fatal("Fail to open instances in database: %v", dbErr)
 	}
