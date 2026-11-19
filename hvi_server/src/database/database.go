@@ -87,7 +87,7 @@ func Init(
 		err := instances[i].OpenConnection()
 		if err != nil {
 			var errFatals []error
-			for j := range i {
+			for j := i - 1; j >= 0; j-- {
 				errFatal := instances[j].CloseConnection()
 				if errFatal != nil {
 					errFatals = append(errFatals, fmt.Errorf("fail to close connection for %s: %v",
@@ -100,15 +100,28 @@ func Init(
 	return instances, nil
 }
 
+func closeInstance(instance Instanciable, userType UserType) error {
+	err := instance.CloseConnection()
+	if err != nil {
+		return fmt.Errorf("%s : %w", userTypeName[userType], err)
+	}
+	return nil
+}
+
 func Close(instances []Instanciable) error {
 	if instances == nil {
 		return fmt.Errorf("instances is nil")
 	}
+	if len(instances) != MaxUserType {
+		return fmt.Errorf("%v instances found, but exactly %v instances is required", len(instances), MaxUserType)
+	}
 	var errs []error
 	for i := range MaxUserType {
-		err := instances[i].CloseConnection()
-		if err != nil {
-			errs = append(errs, fmt.Errorf("%s : %w", userTypeName[UserType(i)], err))
+		if instances[i] != nil {
+			closeErr := closeInstance(instances[i], UserType(i))
+			if closeErr != nil {
+				errs = append(errs, closeErr)
+			}
 		}
 	}
 	return errors.Join(errs...)
