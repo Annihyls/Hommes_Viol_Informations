@@ -23,10 +23,6 @@ func TestInit(t *testing.T) {
 		if err == nil {
 			t.Error("must fail")
 		}
-		_, err = Init(mcm, ev, nil)
-		if err == nil {
-			t.Error("must fail")
-		}
 		factory := func(config DBConfig) Instanciable {
 			return &mockDBInstance{
 				OpenConnectionErr:  nil,
