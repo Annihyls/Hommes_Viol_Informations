@@ -56,12 +56,12 @@ func (router *Router) Delete(uri string, handlerfunc func(w http.ResponseWriter,
 	router.mux.HandleFunc(sb.String(), handlerfunc)
 }
 
-func Init(router *Router, confmap config.ConfMappable) {
+func Init(routable Routable, confmap config.ConfMappable) {
 	tmplDirPath := confmap.Get(config.TemplateDirPath)
-	router.Get("/", controllers.GetHomePage(tmplDirPath))
-	router.Get("/login", controllers.GetLoginPage(tmplDirPath))
+	routable.Get("/", controllers.GetHomePage(tmplDirPath))
+	routable.Get("/login", controllers.GetLoginPage(tmplDirPath))
 
 	staticDirPath := confmap.Get(config.StaticDirPath)
-	router.Get("/css/", controllers.GetCSSFile(staticDirPath))
-	router.Get("/favicon.png", controllers.GetFavicon(staticDirPath))
+	routable.Get("/css/", controllers.GetCSSFile(staticDirPath))
+	routable.Get("/favicon.png", controllers.GetFavicon(staticDirPath))
 }
