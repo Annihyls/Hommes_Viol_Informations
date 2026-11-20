@@ -4,7 +4,7 @@ import (
 	"context"
 	"hvi_server/database"
 	env "hvi_server/environnement"
-	"hvi_server/routes"
+	hvi_router "hvi_server/router"
 	config "hvi_server/serverconfig"
 	"hvi_server/utils/logger"
 	"net/http"
@@ -40,11 +40,13 @@ func main() {
 		hviLog.Fatal("Fail to open instances in database: %v", dbErr)
 	}
 	hviLog.Info("Databases connections opened")
-	routes.Init(confmap)
+	r := hvi_router.NewRouter()
+	hvi_router.Init(r, confmap)
 	hviLog.Info("Routes created")
 	servAddr := confmap.Get(config.ServerHost) + ":" + confmap.Get(config.ServerPort)
 	srv := &http.Server{
-		Addr: servAddr,
+		Addr:    servAddr,
+		Handler: r,
 	}
 
 	go func() {
