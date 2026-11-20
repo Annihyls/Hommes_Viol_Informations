@@ -3,6 +3,7 @@ package hvi_router
 import (
 	"hvi_server/controllers"
 	"hvi_server/serverconfig"
+	"hvi_server/services"
 	"net/http"
 	"strings"
 )
@@ -56,10 +57,11 @@ func (router *HVIRouter) Delete(uri string, handlerfunc func(w http.ResponseWrit
 	router.mux.HandleFunc(sb.String(), handlerfunc)
 }
 
-func Init(routable Routable, confmap config.ConfMappable) {
+func Init(routable Routable, confmap config.ConfMappable, serviceManager services.Manager) {
 	tmplDirPath := confmap.Get(config.TemplateDirPath)
 	routable.Get("/", controllers.GetHomePage(tmplDirPath))
 	routable.Get("/login", controllers.GetLoginPage(tmplDirPath))
+	routable.Get("/person", controllers.GetPersonPage(tmplDirPath, serviceManager.GetPersonService()))
 
 	staticDirPath := confmap.Get(config.StaticDirPath)
 	routable.Get("/css/", controllers.GetCSSFile(staticDirPath))

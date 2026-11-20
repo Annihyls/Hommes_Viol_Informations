@@ -1,4 +1,4 @@
-package database
+package db
 
 type mockDBInstance struct {
 	OpenConnectionErr  error

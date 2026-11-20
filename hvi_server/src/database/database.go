@@ -1,5 +1,5 @@
-// Package database implement connections and
-package database
+// Package db implement connections and
+package db
 
 import (
 	"errors"

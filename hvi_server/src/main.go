@@ -2,10 +2,11 @@ package main
 
 import (
 	"context"
-	"hvi_server/database"
+	db "hvi_server/database"
 	env "hvi_server/environnement"
 	hvi_router "hvi_server/router"
 	config "hvi_server/serverconfig"
+	"hvi_server/services"
 	"hvi_server/utils/logger"
 	"net/http"
 	"os"
@@ -29,11 +30,11 @@ func main() {
 	}
 	hviLog.Info("hvi_server.conf loaded")
 
-	instances, dbErr := database.Init(
+	instances, dbErr := db.Init(
 		confmap,
 		envVarMap,
-		func(config database.DBConfig) database.Instanciable {
-			return database.NewDBInstance(config)
+		func(config db.DBConfig) db.Instanciable {
+			return db.NewDBInstance(config)
 		},
 	)
 	if dbErr != nil {
@@ -41,7 +42,8 @@ func main() {
 	}
 	hviLog.Info("Databases connections opened")
 	hviRouter := hvi_router.NewHVIRouter()
-	hvi_router.Init(hviRouter, confmap)
+	sm := services.CreateServicesManager(instances)
+	hvi_router.Init(hviRouter, confmap, sm)
 	hviLog.Info("Routes created")
 	servAddr := confmap.Get(config.ServerHost) + ":" + confmap.Get(config.ServerPort)
 	srv := &http.Server{
@@ -69,7 +71,7 @@ func main() {
 		hviLog.Fatal("Fail to shutdown server: %v", err)
 	}
 
-	if err := database.Close(instances); err != nil {
+	if err := db.Close(instances); err != nil {
 		hviLog.Fatal("Fail to close instances in database: %v", err)
 	}
 	hviLog.Info("All database connections closed")

@@ -1,4 +1,4 @@
-package database
+package db
 
 import (
 	env "hvi_server/environnement"
