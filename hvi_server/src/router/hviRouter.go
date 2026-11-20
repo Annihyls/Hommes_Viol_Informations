@@ -8,8 +8,7 @@ import (
 )
 
 type Router struct {
-	handler http.Handler
-	mux     *http.ServeMux
+	mux *http.ServeMux
 }
 
 func NewRouter() *Router {
