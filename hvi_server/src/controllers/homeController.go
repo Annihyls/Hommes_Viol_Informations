@@ -3,15 +3,14 @@ package controllers
 import (
 	"bytes"
 	"html/template"
-	config "hvi_server/serverconfig"
 	"net/http"
 	"path/filepath"
 )
 
-func GetHomePage(confmap config.ConfMappable) func(w http.ResponseWriter, r *http.Request) {
-	tmplPath := filepath.Join(confmap.Get(config.TemplateDirPath), "home.html")
+func GetHomePage(tmplDirPath string) func(w http.ResponseWriter, r *http.Request) {
+	tmplHomePage := filepath.Join(tmplDirPath, "home.html")
 	return func(w http.ResponseWriter, r *http.Request) {
-		tmpl := template.Must(template.ParseFiles(tmplPath))
+		tmpl := template.Must(template.ParseFiles(tmplHomePage))
 		var buf bytes.Buffer
 		err := tmpl.Execute(&buf, nil)
 		if err != nil {

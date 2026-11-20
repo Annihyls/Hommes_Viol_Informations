@@ -3,15 +3,14 @@ package controllers
 import (
 	"bytes"
 	"html/template"
-	config "hvi_server/serverconfig"
 	"net/http"
 	"path/filepath"
 )
 
-func GetLoginPage(confmap config.ConfMappable) func(w http.ResponseWriter, r *http.Request) {
-	tmplPath := filepath.Join(confmap.Get(config.TemplateDirPath), "login.html")
+func GetLoginPage(tmplDirPath string) func(w http.ResponseWriter, r *http.Request) {
+	tmplLoginPath := filepath.Join(tmplDirPath, "login.html")
 	return func(w http.ResponseWriter, r *http.Request) {
-		tmpl := template.Must(template.ParseFiles(tmplPath))
+		tmpl := template.Must(template.ParseFiles(tmplLoginPath))
 		var buf bytes.Buffer
 		err := tmpl.Execute(&buf, nil)
 		if err != nil {
