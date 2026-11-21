@@ -18,5 +18,9 @@ func CalculateEtag(datas []byte) string {
 
 func writeEtagInHeader(w http.ResponseWriter, etag string) {
 	w.Header().Set("ETag", etag)
-	w.Header().Set("Cache-Control", "public, max-age=0, must-revalidate")
+	/*
+	   ci dessous a utiliser pour les ressources publique (CSS, images, etc...)
+	   w.Header().Set("Cache-Control", "public, max-age=0, must-revalidate")
+	*/
+	w.Header().Set("Cache-Control", "private, no-cache")
 }

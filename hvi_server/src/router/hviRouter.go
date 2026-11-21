@@ -61,6 +61,7 @@ func Init(routable Routable, confmap config.ConfMappable, serviceManager service
 	tmplDirPath := confmap.Get(config.TemplateDirPath)
 	routable.Get("/", controllers.GetHomePage(tmplDirPath))
 	routable.Get("/login", controllers.GetLoginPage(tmplDirPath))
+	routable.Post("/login", controllers.Authenticate(serviceManager.GetAuthService()))
 	routable.Get("/person", controllers.GetPersonPage(tmplDirPath, serviceManager.GetPersonService()))
 
 	staticDirPath := confmap.Get(config.StaticDirPath)

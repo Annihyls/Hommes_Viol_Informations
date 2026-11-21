@@ -9,6 +9,7 @@ INSERT INTO person (
 	salt,
 	password,
 	is_email_verified,
+	auth_token,
 	date_account_creation,
 	date_last_connexion,
 	role_name
@@ -19,6 +20,7 @@ INSERT INTO person (
 	'AddToEnd',
 	'a',
 	false,
+	'authentification_token',
 	'2026-10-09 13:50:38 CET',
 	'2026-10-09 13:50:38 CET',
 	'administrator'
