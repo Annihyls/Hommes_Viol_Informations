@@ -17,7 +17,7 @@ func createPersonService(instances []db.Instanciable) Person {
 }
 
 func (ps *Person) GetPersonByID(id uuid.UUID) (models.Person, error) {
-	rows, err := ps.instances[0].QuerySQL("SELECT id, name, email FROM person WHERE id = $1", id)
+	rows, err := ps.instances[db.EXTERNAL].QuerySQL("SELECT id, name, email FROM person WHERE id = $1", id)
 	var personModel models.Person
 	if err != nil {
 		return personModel, err

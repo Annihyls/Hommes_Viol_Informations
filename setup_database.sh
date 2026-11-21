@@ -1,5 +1,9 @@
 #!/bin/bash
 
+export DATABASE_NAME="hvi_database"
+export DATABASE_PORT="5432"
+export PATH_TO_PROJECT="$HOME/Projects/homme_viol_infos"
+
 validate_variable() {
 	local variable_name="$1"
 	local variable_value="$2"
@@ -20,10 +24,6 @@ validate_variable USER_INTERNAL_LOGIN "$USER_INTERNAL_LOGIN"
 validate_variable USER_INTERNAL_PASSWORD "$USER_INTERNAL_PASSWORD"
 validate_variable USER_EXTERNAL_LOGIN "$USER_EXTERNAL_LOGIN"
 validate_variable USER_EXTERNAL_PASSWORD "$USER_EXTERNAL_PASSWORD"
-
-DATABASE_NAME="hvi_database"
-DATABASE_PORT="5432"
-PATH_TO_PROJECT="$HOME/Projects/homme_viol_infos"
 
 sudo docker rm -f postgres-container
 echo "Container erased"
@@ -68,3 +68,7 @@ sudo docker exec -i postgres-container psql -v ON_ERROR_STOP=1 -U $USER_POSTGRES
 	GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO $USER_INTERNAL_LOGIN;
 EOSQL
 echo "User privileges updated"
+
+unset DATABASE_NAME
+unset DATABASE_PORT
+unset PATH_TO_PROJECT
