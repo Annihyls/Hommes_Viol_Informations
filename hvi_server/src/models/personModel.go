@@ -5,5 +5,5 @@ import "uuid"
 type Person struct {
 	Name  string
 	Email string
-	UUID  uuid.UUID
+	ID    uuid.UUID
 }

@@ -46,6 +46,10 @@ func (inst *DBInstance) OpenConnection() error {
 	return nil
 }
 
+func (inst *DBInstance) QuerySQL(query string, args ...any) (*sql.Rows, error) {
+	return inst.dbConnection.Query(query, args...)
+}
+
 func (inst *DBInstance) CloseConnection() error {
 	err := inst.dbConnection.Close()
 	if err != nil {

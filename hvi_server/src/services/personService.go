@@ -16,10 +16,18 @@ func createPersonService(instances []db.Instanciable) Person {
 	}
 }
 
-func (us *Person) GetPersonByID(id uuid.UUID) (models.Person, error) {
-	return models.Person{
-		Name:  "toto",
-		Email: "titi@toto.fr",
-		UUID:  id,
-	}, nil
+func (ps *Person) GetPersonByID(id uuid.UUID) (models.Person, error) {
+	rows, err := ps.instances[0].QuerySQL("SELECT id, name, email FROM person WHERE id = $1", id)
+	var personModel models.Person
+	if err != nil {
+		return personModel, err
+	}
+	defer rows.Close()
+	if rows.Next() {
+		errScan := rows.Scan(&personModel.ID, &personModel.Name, &personModel.Email)
+		if errScan != nil {
+			return personModel, errScan
+		}
+	}
+	return personModel, nil
 }
