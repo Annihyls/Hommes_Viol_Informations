@@ -36,8 +36,8 @@ func GetLoginPage(tmplDirPath string) func(w http.ResponseWriter, r *http.Reques
 func Authenticate(authService services.Auth) func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
 		email := r.FormValue("email")
-		password := security.CreateSecureString(r.FormValue("password"))
-		exists, errAuth := authService.Authenticate(email, &password)
+		password := security.NewSecureString(r.FormValue("password"))
+		exists, errAuth := authService.Authenticate(email, password)
 		if errAuth != nil {
 			http.Error(w, errAuth.Error(), http.StatusInternalServerError)
 			return

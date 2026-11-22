@@ -15,8 +15,8 @@ func createAuthService(instances []db.Instanciable) Auth {
 	}
 }
 func (auth *Auth) Authenticate(email string, password *security.SecureString) (bool, error) {
-	rows, err := auth.instances[db.EXTERNAL].QuerySQL("SELECT EXISTS (SELECT 1 FROM person WHERE email = $1 AND password = $2)", email, security.GetSecureStringContent(password))
-	security.DestroySecureString(password)
+	rows, err := auth.instances[db.EXTERNAL].QuerySQL("SELECT EXISTS (SELECT 1 FROM person WHERE email = $1 AND password = $2)", email, password.GetContent())
+	password.Destroy()
 	if err != nil {
 		return false, err
 	}

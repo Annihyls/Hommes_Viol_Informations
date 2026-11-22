@@ -2,10 +2,10 @@ package security
 
 import "testing"
 
-func TestCreateSecureString(t *testing.T) {
+func TestNewSecureString(t *testing.T) {
 
 	t.Run("must create an empty secure string when empty string", func(t *testing.T) {
-		sstring := CreateSecureString("")
+		sstring := NewSecureString("")
 		if sstring.content != nil {
 			t.Error("sstring.content != nil; want nil")
 		}
@@ -15,7 +15,7 @@ func TestCreateSecureString(t *testing.T) {
 	})
 
 	t.Run("must create an empty secure string when blank", func(t *testing.T) {
-		sstring := CreateSecureString("        ")
+		sstring := NewSecureString("        ")
 		if sstring.content != nil {
 			t.Error("sstring.content != nil; want nil")
 		}
@@ -25,7 +25,7 @@ func TestCreateSecureString(t *testing.T) {
 	})
 
 	t.Run("must create a secure string of the parameter string", func(t *testing.T) {
-		sstring := CreateSecureString("titi")
+		sstring := NewSecureString("titi")
 		if sstring.content == nil {
 			t.Error("sstring.content == nil; want []byte")
 		}
@@ -36,87 +36,66 @@ func TestCreateSecureString(t *testing.T) {
 }
 
 func TestIsSecureStringEmpty(t *testing.T) {
-	t.Run("must be true if parameter is nil", func(t *testing.T) {
-		wanted := true
-		result := IsSecureStringEmpty(nil)
-		if result != wanted {
-			t.Error("IsSecureStringEmpty(nil) = false; want true")
-		}
-	})
 
 	t.Run("must be true if the content of secure string is nil", func(t *testing.T) {
 		wanted := true
 		sstring := SecureString{content: nil, destroyed: false}
-		result := IsSecureStringEmpty(&sstring)
+		result := sstring.IsEmpty()
 		if result != wanted {
-			t.Error("IsSecureStringEmpty(&sstring) = false; want true")
+			t.Error("have false; want true")
 		}
 	})
 
 	t.Run("must be true if the secure string is destroyed", func(t *testing.T) {
 		wanted := true
 		sstring := SecureString{content: []byte{'b', 't', 'p'}, destroyed: true}
-		result := IsSecureStringEmpty(&sstring)
+		result := sstring.IsEmpty()
 		if result != wanted {
-			t.Error("IsSecureStringEmpty(&sstring) = false; want true")
+			t.Error("have false; want true")
 		}
 	})
 
 	t.Run("must be false for a non-empty secure string", func(t *testing.T) {
 		wanted := false
 		sstring := SecureString{content: []byte{'b', 't', 'p'}, destroyed: false}
-		result := IsSecureStringEmpty(&sstring)
+		result := sstring.IsEmpty()
 		if result != wanted {
-			t.Error("IsSecureStringEmpty(nil) = true; want false")
+			t.Error("have true; want false")
 		}
 	})
 }
 
 func TestGetSecureStringContent(t *testing.T) {
-	t.Run("must return nil if the parameter is nil", func(t *testing.T) {
-		result := GetSecureStringContent(nil)
-		if result != nil {
-			t.Error("GetSecureStringContent(nil) = []byte; want nil")
-		}
-	})
-
 	t.Run("must return nil if the secure string content is nil", func(t *testing.T) {
 		sstring := SecureString{content: nil, destroyed: false}
-		result := GetSecureStringContent(&sstring)
+		result := sstring.GetContent()
 		if result != nil {
-			t.Error("GetSecureStringContent(&sstring) = []byte; want nil")
+			t.Error("have []byte; want nil")
 		}
 	})
 
 	t.Run("must return nil if the secure string is destroyed", func(t *testing.T) {
 		sstring := SecureString{content: []byte{'b', 't', 'p'}, destroyed: true}
-		result := GetSecureStringContent(&sstring)
+		result := sstring.GetContent()
 		if result != nil {
-			t.Error("GetSecureStringContent(&sstring) = []byte; want nil")
+			t.Error("have []byte; want nil")
 		}
 	})
 
 	t.Run("must return the content of a secure string", func(t *testing.T) {
 		sstring := SecureString{content: []byte{'b', 't', 'p'}, destroyed: false}
-		result := GetSecureStringContent(&sstring)
+		result := sstring.GetContent()
 		if result == nil {
-			t.Error("GetSecureStringContent(&sstring) = nil; want []byte")
+			t.Error("have nil; want []byte")
 		}
 	})
 }
 
 func TestDestroySecureString(t *testing.T) {
-	t.Run("must succeed if nil", func(t *testing.T) {
-		DestroySecureString(nil)
-		/*
-		   No errors possible currently, the test
-		   run just to check a branch
-		*/
-	})
 
 	t.Run("must succeed even if the secure string is empty", func(t *testing.T) {
 		sstring := SecureString{content: nil, destroyed: false}
-		DestroySecureString(&sstring)
+		sstring.Destroy()
 		if sstring.content != nil {
 			t.Error("sstring.content = []byte; want nil")
 		}
@@ -126,8 +105,8 @@ func TestDestroySecureString(t *testing.T) {
 	})
 
 	t.Run("must succeed for a secure string", func(t *testing.T) {
-		sstring := CreateSecureString("MySecure String")
-		DestroySecureString(&sstring)
+		sstring := NewSecureString("MySecure String")
+		sstring.Destroy()
 		if sstring.content != nil {
 			t.Error("sstring.content = []byte; want nil")
 		}

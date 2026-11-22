@@ -9,13 +9,13 @@ import (
 
 type VarMap struct {
 	content       map[Key]string
-	securecontent map[SecureKey]security.SecureString
+	securecontent map[SecureKey]*security.SecureString
 }
 
 func CreateVarMap() (VarMap, error) {
 	envVarMap := VarMap{
 		content:       make(map[Key]string),
-		securecontent: make(map[SecureKey]security.SecureString),
+		securecontent: make(map[SecureKey]*security.SecureString),
 	}
 	keys := getKeys()
 	for _, key := range keys {
@@ -28,8 +28,8 @@ func CreateVarMap() (VarMap, error) {
 
 	sKeys := getSecureKeys()
 	for _, key := range sKeys {
-		secureValue := security.CreateSecureString(os.Getenv(string(key)))
-		if security.IsSecureStringEmpty(&secureValue) {
+		secureValue := security.NewSecureString(os.Getenv(string(key)))
+		if secureValue.IsEmpty() {
 			return envVarMap, fmt.Errorf("%s %s", key, errorMessage)
 		}
 		envVarMap.securecontent[key] = secureValue
@@ -41,6 +41,6 @@ func (vm VarMap) Get(key Key) string {
 	return vm.content[key]
 }
 
-func (vm VarMap) SecureGet(key SecureKey) security.SecureString {
+func (vm VarMap) SecureGet(key SecureKey) *security.SecureString {
 	return vm.securecontent[key]
 }

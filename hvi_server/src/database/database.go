@@ -24,7 +24,7 @@ type DBConfig struct {
 	Host         string
 	Port         string
 	Login        string
-	Password     security.SecureString
+	Password     *security.SecureString
 }
 
 var userTypeName = map[UserType]string{
@@ -33,9 +33,9 @@ var userTypeName = map[UserType]string{
 	POSTGRES: "Postgres user",
 }
 
-func getCredentials(envVariables env.VarMappable, userType UserType) (string, security.SecureString) {
+func getCredentials(envVariables env.VarMappable, userType UserType) (string, *security.SecureString) {
 	var login string
-	var password security.SecureString
+	var password *security.SecureString
 	switch userType {
 	case POSTGRES:
 		login = envVariables.Get(env.UserPostgresLogin)

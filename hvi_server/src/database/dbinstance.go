@@ -3,7 +3,6 @@ package db
 import (
 	"database/sql"
 	"fmt"
-	"hvi_server/security"
 	"time"
 
 	_ "github.com/lib/pq"
@@ -26,9 +25,9 @@ func NewDBInstance(dbConfig DBConfig) *DBInstance {
 func (inst *DBInstance) OpenConnection() error {
 	strConnection := fmt.Sprintf(connectionStr,
 		inst.config.Host, inst.config.Port, inst.config.Login,
-		security.GetSecureStringContent(&inst.config.Password),
+		inst.config.Password.GetContent(),
 		inst.config.DatabaseName)
-	security.DestroySecureString(&inst.config.Password)
+	inst.config.Password.Destroy()
 	var err error
 	inst.dbConnection, err = sql.Open("postgres", strConnection)
 	if err != nil {

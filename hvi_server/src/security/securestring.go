@@ -10,37 +10,34 @@ type SecureString struct {
 	destroyed bool
 }
 
-func CreateSecureString(str string) SecureString {
+func NewSecureString(str string) *SecureString {
 	var content []byte
 	if len(strings.TrimSpace(str)) == 0 {
 		content = nil
 	} else {
 		content = []byte(str)
 	}
-	return SecureString{
+	return &SecureString{
 		content:   content,
 		destroyed: false,
 	}
 }
 
-func IsSecureStringEmpty(sstr *SecureString) bool {
-	if sstr == nil || sstr.destroyed || sstr.content == nil {
+func (sstr *SecureString) IsEmpty() bool {
+	if sstr.destroyed || sstr.content == nil {
 		return true
 	}
 	return false
 }
 
-func GetSecureStringContent(sstr *SecureString) []byte {
-	if sstr == nil || sstr.destroyed || sstr.content == nil {
+func (sstr *SecureString) GetContent() []byte {
+	if sstr.destroyed || sstr.content == nil {
 		return nil
 	}
 	return sstr.content
 }
 
-func DestroySecureString(sstr *SecureString) {
-	if sstr == nil {
-		return
-	}
+func (sstr *SecureString) Destroy() {
 	if sstr.content == nil {
 		sstr.destroyed = true
 		return

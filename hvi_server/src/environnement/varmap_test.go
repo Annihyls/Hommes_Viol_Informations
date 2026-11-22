@@ -1,9 +1,6 @@
 package env
 
-import (
-	"hvi_server/security"
-	"testing"
-)
+import "testing"
 
 func getMockEnv(includingExternalPassword bool) map[string]string {
 	mockEnv := make(map[string]string)
@@ -85,9 +82,8 @@ func TestVarMapSecureGet(t *testing.T) {
 			t.Error("must fail")
 		}
 		sstr := varMap.SecureGet(UserPostgresPassword)
-		str := string(security.GetSecureStringContent(&sstr))
-		if str != "" {
-			t.Errorf("str = '%s', want ''", str)
+		if sstr != nil {
+			t.Error("have sstr, want nil")
 		}
 	})
 	t.Run("must contains the correct value if key exist", func(t *testing.T) {
@@ -101,7 +97,7 @@ func TestVarMapSecureGet(t *testing.T) {
 		}
 		for _, key := range getSecureKeys() {
 			sstr := varMap.SecureGet(key)
-			str := string(security.GetSecureStringContent(&sstr))
+			str := string(sstr.GetContent())
 			if mockEnv[string(key)] != str {
 				t.Errorf("key must be defined")
 			}
