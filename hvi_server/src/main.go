@@ -42,7 +42,7 @@ func main() {
 		hviLog.Fatal("Fail to open instances in database: %v", dbErr)
 	}
 	hviLog.Info("Databases connections opened")
-	hviRouter := hvi_router.NewHVIRouter()
+	hviRouter := hvi_router.CreateHVIRouter()
 	serviceManager := services.CreateServicesManager(instances)
 	controllerManager := controllers.CreateControllerManager(serviceManager, confmap)
 	hvi_router.Init(hviRouter, controllerManager)
