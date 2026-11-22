@@ -2,6 +2,7 @@ package hvi_router
 
 import (
 	"hvi_server/controllers"
+	"hvi_server/middleware"
 	"net/http"
 	"strings"
 )
@@ -17,7 +18,7 @@ func CreateHVIRouter() HVIRouter {
 }
 
 func (router HVIRouter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	router.mux.ServeHTTP(w, r)
+	middleware.HTTPMethodOverride(router.mux).ServeHTTP(w, r)
 }
 
 func (router HVIRouter) Get(uri string, handlerfunc func(w http.ResponseWriter, r *http.Request)) {

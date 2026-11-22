@@ -5,7 +5,6 @@ import (
 	"hvi_server/controllers"
 	db "hvi_server/database"
 	env "hvi_server/environnement"
-	"hvi_server/middleware"
 	hvi_router "hvi_server/router"
 	config "hvi_server/serverconfig"
 	"hvi_server/services"
@@ -51,7 +50,7 @@ func main() {
 	servAddr := confmap.Get(config.ServerHost) + ":" + confmap.Get(config.ServerPort)
 	srv := &http.Server{
 		Addr:    servAddr,
-		Handler: middleware.MethodOverride(hviRouter),
+		Handler: hviRouter,
 	}
 
 	go func() {

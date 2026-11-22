@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-func MethodOverride(next http.Handler) http.Handler {
+func HTTPMethodOverride(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost {
 			if err := r.ParseForm(); err == nil {
