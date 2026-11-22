@@ -7,17 +7,17 @@ import (
 )
 
 type Person struct {
-	instances []db.Instanciable
+	instances db.Instances
 }
 
-func createPersonService(instances []db.Instanciable) Person {
+func createPersonService(instances db.Instances) Person {
 	return Person{
 		instances: instances,
 	}
 }
 
 func (ps *Person) GetPersonByID(id uuid.UUID) (models.Person, error) {
-	rows, err := ps.instances[db.EXTERNAL].QuerySQL("SELECT id, name, email FROM person WHERE id = $1", id)
+	rows, err := ps.instances.QuerySQLAsExternal("SELECT id, name, email FROM person WHERE id = $1", id)
 	var personModel models.Person
 	if err != nil {
 		return personModel, err

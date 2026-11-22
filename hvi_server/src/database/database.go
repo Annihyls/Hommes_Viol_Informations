@@ -2,6 +2,7 @@
 package db
 
 import (
+	"database/sql"
 	"errors"
 	"fmt"
 	env "hvi_server/environnement"
@@ -31,6 +32,11 @@ var userTypeName = map[UserType]string{
 	EXTERNAL: "External user",
 	INTERNAL: "Internal user",
 	POSTGRES: "Postgres user",
+}
+
+type Instances struct {
+	entries           [MaxUserType]Instanciable
+	dbInstanceFactory func(DBConfig) Instanciable
 }
 
 func getCredentials(envVariables env.VarMappable, userType UserType) (string, *security.SecureString) {
@@ -63,32 +69,32 @@ func createDBConfig(confmap config.ConfMappable, envVariables env.VarMappable, u
 	return dbCoCfg
 }
 
-type DBInstanceFactory func(DBConfig) Instanciable
-
-func Init(
+func CreateInstances(
 	serverconf config.ConfMappable,
 	envVariables env.VarMappable,
-	dbFactory DBInstanceFactory,
-) ([]Instanciable, error) {
+	dbInstanceFactory func(DBConfig) Instanciable,
+) (Instances, error) {
+	instances := Instances{
+		dbInstanceFactory: dbInstanceFactory,
+	}
 	if serverconf == nil {
-		return nil, fmt.Errorf("server configuration is nil")
+		return instances, fmt.Errorf("server configuration is nil")
 	}
 	if envVariables == nil {
-		return nil, fmt.Errorf("environnement variables is nil")
+		return instances, fmt.Errorf("environnement variables is nil")
 	}
-	if dbFactory == nil {
-		return nil, fmt.Errorf("dbFactory is nil")
+	if dbInstanceFactory == nil {
+		return instances, fmt.Errorf("dbFactory is nil")
 	}
-	instances := make([]Instanciable, MaxUserType)
-	for i := range MaxUserType {
+	for i := range instances.entries {
 		userType := UserType(i)
 		dbConfig := createDBConfig(serverconf, envVariables, userType)
-		instances[i] = dbFactory(dbConfig)
-		err := instances[i].OpenConnection()
+		instances.entries[i] = instances.dbInstanceFactory(dbConfig)
+		err := instances.entries[i].OpenConnection()
 		if err != nil {
 			var errFatals []error
 			for j := i - 1; j >= 0; j-- {
-				errFatal := instances[j].CloseConnection()
+				errFatal := instances.entries[j].CloseConnection()
 				if errFatal != nil {
 					errFatals = append(errFatals, fmt.Errorf("fail to close connection for %s: %v",
 						userTypeName[UserType(j)], errFatal))
@@ -108,21 +114,27 @@ func closeInstance(instance Instanciable, userType UserType) error {
 	return nil
 }
 
-func Close(instances []Instanciable) error {
-	if instances == nil {
-		return fmt.Errorf("instances is nil")
-	}
-	if len(instances) != MaxUserType {
-		return fmt.Errorf("%v instances found, but exactly %v instances is required", len(instances), MaxUserType)
-	}
+func (instances *Instances) Close() error {
 	var errs []error
-	for i := range MaxUserType {
-		if instances[i] != nil {
-			closeErr := closeInstance(instances[i], UserType(i))
+	for i := range instances.entries {
+		if instances.entries[i] != nil {
+			closeErr := closeInstance(instances.entries[i], UserType(i))
 			if closeErr != nil {
 				errs = append(errs, closeErr)
 			}
 		}
 	}
 	return errors.Join(errs...)
+}
+
+func (instances Instances) QuerySQLAsAdmin(str string, args ...any) (*sql.Rows, error) {
+	return instances.entries[POSTGRES].QuerySQL(str, args...)
+}
+
+func (instances Instances) QuerySQLAsInternal(str string, args ...any) (*sql.Rows, error) {
+	return instances.entries[INTERNAL].QuerySQL(str, args...)
+}
+
+func (instances Instances) QuerySQLAsExternal(str string, args ...any) (*sql.Rows, error) {
+	return instances.entries[EXTERNAL].QuerySQL(str, args...)
 }

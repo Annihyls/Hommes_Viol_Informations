@@ -7,7 +7,7 @@ type Manager struct {
 	personService Person
 }
 
-func CreateServicesManager(instances []db.Instanciable) Manager {
+func CreateServicesManager(instances db.Instances) Manager {
 	return Manager{
 		authService:   createAuthService(instances),
 		personService: createPersonService(instances),

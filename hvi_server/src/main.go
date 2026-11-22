@@ -31,7 +31,7 @@ func main() {
 	}
 	hviLog.Info("hvi_server.conf loaded")
 
-	instances, dbErr := db.Init(
+	instances, dbErr := db.CreateInstances(
 		confmap,
 		envVarMap,
 		func(config db.DBConfig) db.Instanciable {
@@ -73,7 +73,7 @@ func main() {
 		hviLog.Fatal("Fail to shutdown server: %v", err)
 	}
 
-	if err := db.Close(instances); err != nil {
+	if err := instances.Close(); err != nil {
 		hviLog.Fatal("Fail to close instances in database: %v", err)
 	}
 	hviLog.Info("All database connections closed")

@@ -6,16 +6,16 @@ import (
 )
 
 type Auth struct {
-	instances []db.Instanciable
+	instances db.Instances
 }
 
-func createAuthService(instances []db.Instanciable) Auth {
+func createAuthService(instances db.Instances) Auth {
 	return Auth{
 		instances: instances,
 	}
 }
 func (auth *Auth) Authenticate(email string, password *security.SecureString) (bool, error) {
-	rows, err := auth.instances[db.EXTERNAL].QuerySQL("SELECT EXISTS (SELECT 1 FROM person WHERE email = $1 AND password = $2)", email, password.GetContent())
+	rows, err := auth.instances.QuerySQLAsExternal("SELECT EXISTS (SELECT 1 FROM person WHERE email = $1 AND password = $2)", email, password.GetContent())
 	password.Destroy()
 	if err != nil {
 		return false, err

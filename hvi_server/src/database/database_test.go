@@ -7,19 +7,19 @@ import (
 
 var mockIterator int = 0
 
-func TestInit(t *testing.T) {
+func TestCreateInstances(t *testing.T) {
 	t.Run("must fail if one or more parameter is nil", func(t *testing.T) {
-		_, err := Init(nil, nil, nil)
+		_, err := CreateInstances(nil, nil, nil)
 		if err == nil {
 			t.Error("must fail")
 		}
 		mcm := mockConfMap{}
-		_, err = Init(mcm, nil, nil)
+		_, err = CreateInstances(mcm, nil, nil)
 		if err == nil {
 			t.Error("must fail")
 		}
 		ev := mockVarMap{}
-		_, err = Init(mcm, ev, nil)
+		_, err = CreateInstances(mcm, ev, nil)
 		if err == nil {
 			t.Error("must fail")
 		}
@@ -29,7 +29,7 @@ func TestInit(t *testing.T) {
 				CloseConnectionErr: nil,
 			}
 		}
-		_, err = Init(nil, ev, factory)
+		_, err = CreateInstances(nil, ev, factory)
 		if err == nil {
 			t.Error("must fail")
 		}
@@ -45,7 +45,7 @@ func TestInit(t *testing.T) {
 			}
 
 		}
-		_, err := Init(mcm, ev, factory)
+		_, err := CreateInstances(mcm, ev, factory)
 		if err == nil {
 			t.Error("must fail")
 		}
@@ -70,7 +70,7 @@ func TestInit(t *testing.T) {
 
 		}
 		mockIterator = 0
-		_, err := Init(mcm, ev, factory)
+		_, err := CreateInstances(mcm, ev, factory)
 		mockIterator = 0
 		if err == nil {
 			t.Error("must fail")
@@ -85,7 +85,7 @@ func TestInit(t *testing.T) {
 				CloseConnectionErr: nil,
 			}
 		}
-		_, err := Init(mcm, ev, factory)
+		_, err := CreateInstances(mcm, ev, factory)
 		if err != nil {
 			t.Error("must success")
 		}
@@ -93,50 +93,40 @@ func TestInit(t *testing.T) {
 }
 
 func TestClose(t *testing.T) {
-	t.Run("must fail if instances is nil", func(t *testing.T) {
-		err := Close(nil)
-		if err == nil {
-			t.Error("must fail")
-		}
-	})
-	t.Run("must fail if instances number is not exactly 3", func(t *testing.T) {
-		instances := make([]Instanciable, 2)
-		err := Close(instances)
-		if err == nil {
-			t.Error("must fail")
-		}
-	})
-	t.Run("must success if instances are not instancied", func(t *testing.T) {
-		instances := make([]Instanciable, 3)
-		err := Close(instances)
-		if err != nil {
-			t.Error("must fail")
-		}
-	})
 	t.Run("must fail if one opened instance fail to close", func(t *testing.T) {
-		instances := make([]Instanciable, 3)
-		for i := range instances {
-			instances[i] = &mockDBInstance{
+		mcm := mockConfMap{}
+		ev := mockVarMap{}
+		factory := func(config DBConfig) Instanciable {
+			return &mockDBInstance{
 				OpenConnectionErr:  nil,
 				CloseConnectionErr: fmt.Errorf("close error"),
 			}
 		}
-		err := Close(instances)
+		instances, err := CreateInstances(mcm, ev, factory)
+		if err != nil {
+			t.Error("must success")
+		}
+		err = instances.Close()
 		if err == nil {
 			t.Error("must fail")
 		}
 	})
 	t.Run("must success and close opened instances", func(t *testing.T) {
-		instances := make([]Instanciable, 3)
-		for i := range instances {
-			instances[i] = &mockDBInstance{
+		mcm := mockConfMap{}
+		ev := mockVarMap{}
+		factory := func(config DBConfig) Instanciable {
+			return &mockDBInstance{
 				OpenConnectionErr:  nil,
 				CloseConnectionErr: nil,
 			}
 		}
-		err := Close(instances)
+		instances, err := CreateInstances(mcm, ev, factory)
 		if err != nil {
 			t.Error("must success")
+		}
+		err = instances.Close()
+		if err != nil {
+			t.Error("must fail")
 		}
 	})
 }
