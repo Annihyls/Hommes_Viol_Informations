@@ -14,9 +14,9 @@ type UserType int
 
 const MaxUserType = 3
 const (
-	EXTERNAL UserType = iota
-	INTERNAL
-	POSTGRES
+	External UserType = iota
+	Internal
+	Postgres
 )
 
 type DBConfig struct {
@@ -29,9 +29,9 @@ type DBConfig struct {
 }
 
 var userTypeName = map[UserType]string{
-	EXTERNAL: "External user",
-	INTERNAL: "Internal user",
-	POSTGRES: "Postgres user",
+	External: "External user",
+	Internal: "Internal user",
+	Postgres: "Postgres user",
 }
 
 type Instances struct {
@@ -43,10 +43,10 @@ func getCredentials(envVariables env.VarMappable, userType UserType) (string, *s
 	var login string
 	var password *security.SecureString
 	switch userType {
-	case POSTGRES:
+	case Postgres:
 		login = envVariables.Get(env.UserPostgresLogin)
 		password = envVariables.SecureGet(env.UserPostgresPassword)
-	case INTERNAL:
+	case Internal:
 		login = envVariables.Get(env.UserInternalLogin)
 		password = envVariables.SecureGet(env.UserInternalPassword)
 	default:
@@ -128,13 +128,13 @@ func (instances *Instances) Close() error {
 }
 
 func (instances Instances) QuerySQLAsAdmin(str string, args ...any) (*sql.Rows, error) {
-	return instances.entries[POSTGRES].QuerySQL(str, args...)
+	return instances.entries[Postgres].QuerySQL(str, args...)
 }
 
 func (instances Instances) QuerySQLAsInternal(str string, args ...any) (*sql.Rows, error) {
-	return instances.entries[INTERNAL].QuerySQL(str, args...)
+	return instances.entries[Internal].QuerySQL(str, args...)
 }
 
 func (instances Instances) QuerySQLAsExternal(str string, args ...any) (*sql.Rows, error) {
-	return instances.entries[EXTERNAL].QuerySQL(str, args...)
+	return instances.entries[External].QuerySQL(str, args...)
 }
