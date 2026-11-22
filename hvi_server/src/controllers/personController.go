@@ -49,3 +49,34 @@ func (pc Person) GetPage() func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write(datas)
 	}
 }
+
+/*
+   Only for tests
+*/
+
+func (pc Person) Put() func(w http.ResponseWriter, r *http.Request) {
+	return func(w http.ResponseWriter, r *http.Request) {
+		toto := []byte{
+			'p', 'u', 't',
+		}
+		w.Write(toto)
+	}
+}
+
+func (pc Person) Patch() func(w http.ResponseWriter, r *http.Request) {
+	return func(w http.ResponseWriter, r *http.Request) {
+		toto := []byte{
+			'p', 'a', 't', 'c', 'h',
+		}
+		w.Write(toto)
+	}
+}
+
+func (pc Person) Delete() func(w http.ResponseWriter, r *http.Request) {
+	return func(w http.ResponseWriter, r *http.Request) {
+		toto := []byte{
+			'd', 'e', 'l', 'e', 't', 'e',
+		}
+		w.Write(toto)
+	}
+}

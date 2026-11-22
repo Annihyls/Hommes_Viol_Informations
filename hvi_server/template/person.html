@@ -23,6 +23,30 @@
     <p>{{.Email}}</p>
 
     <p>{{.ID}}</p>
+
+    <form action="/person" method="post">
+
+       <input type="hidden" name="_method" value="put">
+
+      <button type="submit">Modifier</button>
+      
+    </form>
+
+    <form action="/person" method="post">
+
+      <input type="hidden" name="_method" value="patch">
+      
+      <button type="submit">Patcher</button>
+      
+    </form>
+
+    <form action="/person" method="post">
+
+       <input type="hidden" name="_method" value="delete">
+
+      <button type="submit">Supprimer</button>
+      
+    </form>
     
   </body>
   
