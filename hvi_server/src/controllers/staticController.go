@@ -21,7 +21,7 @@ func GetCSSFile(staticDirPath string) func(w http.ResponseWriter, r *http.Reques
 			w.WriteHeader(http.StatusNotModified)
 			return
 		}
-		writeEtagInHeader(w, etag)
+		writeEtagInHeader(w, etag, CSS)
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		http.ServeFile(w, r, cssFilePath)
 	}
@@ -42,7 +42,7 @@ func GetFavicon(staticDirPath string) func(w http.ResponseWriter, r *http.Reques
 			w.WriteHeader(http.StatusNotModified)
 			return
 		}
-		writeEtagInHeader(w, etag)
+		writeEtagInHeader(w, etag, Image)
 		w.Header().Set("Content-Type", "image/png")
 		http.ServeFile(w, r, iconFilePath)
 	}

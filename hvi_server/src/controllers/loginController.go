@@ -27,7 +27,7 @@ func GetLoginPage(tmplDirPath string) func(w http.ResponseWriter, r *http.Reques
 			w.WriteHeader(http.StatusNotModified)
 			return
 		}
-		writeEtagInHeader(w, etag)
+		writeEtagInHeader(w, etag, HTML)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write(datas)
 	}

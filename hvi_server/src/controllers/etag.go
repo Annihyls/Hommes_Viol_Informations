@@ -7,6 +7,14 @@ import (
 	"strings"
 )
 
+type ResourceType int
+
+const (
+	CSS ResourceType = iota
+	HTML
+	Image
+)
+
 func CalculateEtag(datas []byte) string {
 	hash := sha256.Sum256(datas)
 	var sb strings.Builder
@@ -16,11 +24,13 @@ func CalculateEtag(datas []byte) string {
 	return sb.String()
 }
 
-func writeEtagInHeader(w http.ResponseWriter, etag string) {
+func writeEtagInHeader(w http.ResponseWriter, etag string, rt ResourceType) {
 	w.Header().Set("ETag", etag)
-	/*
-	   ci dessous a utiliser pour les ressources publique (CSS, images, etc...)
-	   w.Header().Set("Cache-Control", "public, max-age=0, must-revalidate")
-	*/
-	w.Header().Set("Cache-Control", "private, no-cache")
+	switch rt {
+	case HTML:
+		w.Header().Set("Cache-Control", "private, no-cache")
+	default:
+		w.Header().Set("Cache-Control", "public, max-age=0, must-revalidate")
+	}
+
 }
