@@ -9,8 +9,20 @@ import (
 	"path/filepath"
 )
 
-func GetLoginPage(tmplDirPath string) func(w http.ResponseWriter, r *http.Request) {
-	tmplLoginPath := filepath.Join(tmplDirPath, "login.html")
+type Login struct {
+	tmplDirPath string
+	authService services.Auth
+}
+
+func createLoginController(tmplDirPath string, authService services.Auth) Login {
+	return Login{
+		tmplDirPath: tmplDirPath,
+		authService: authService,
+	}
+}
+
+func (lc Login) GetPage() func(w http.ResponseWriter, r *http.Request) {
+	tmplLoginPath := filepath.Join(lc.tmplDirPath, "login.html")
 	return func(w http.ResponseWriter, r *http.Request) {
 		tmpl := template.Must(template.ParseFiles(tmplLoginPath))
 		var buf bytes.Buffer
@@ -33,11 +45,11 @@ func GetLoginPage(tmplDirPath string) func(w http.ResponseWriter, r *http.Reques
 	}
 }
 
-func Authenticate(authService services.Auth) func(w http.ResponseWriter, r *http.Request) {
+func (lc Login) Authenticate() func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
 		email := r.FormValue("email")
 		password := security.NewSecureString(r.FormValue("password"))
-		exists, errAuth := authService.Authenticate(email, password)
+		exists, errAuth := lc.authService.Authenticate(email, password)
 		if errAuth != nil {
 			http.Error(w, errAuth.Error(), http.StatusInternalServerError)
 			return

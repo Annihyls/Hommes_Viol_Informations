@@ -7,8 +7,18 @@ import (
 	"path/filepath"
 )
 
-func GetHomePage(tmplDirPath string) func(w http.ResponseWriter, r *http.Request) {
-	tmplHomePage := filepath.Join(tmplDirPath, "home.html")
+type Home struct {
+	tmplDirPath string
+}
+
+func createHomeController(tmplDirPath string) Home {
+	return Home{
+		tmplDirPath: tmplDirPath,
+	}
+}
+
+func (hc Home) GetPage() func(w http.ResponseWriter, r *http.Request) {
+	tmplHomePage := filepath.Join(hc.tmplDirPath, "home.html")
 	return func(w http.ResponseWriter, r *http.Request) {
 		tmpl := template.Must(template.ParseFiles(tmplHomePage))
 		var buf bytes.Buffer

@@ -6,9 +6,19 @@ import (
 	"path/filepath"
 )
 
-func GetCSSFile(staticDirPath string) func(w http.ResponseWriter, r *http.Request) {
+type Static struct {
+	staticDirPath string
+}
+
+func createStaticController(staticDirPath string) Static {
+	return Static{
+		staticDirPath: staticDirPath,
+	}
+}
+
+func (sc Static) GetCSSFile() func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
-		cssFilePath := filepath.Join(staticDirPath, filepath.Clean(r.URL.Path))
+		cssFilePath := filepath.Join(sc.staticDirPath, filepath.Clean(r.URL.Path))
 		datas, err := os.ReadFile(cssFilePath)
 		if err != nil {
 			w.WriteHeader(http.StatusNotFound)
@@ -27,9 +37,9 @@ func GetCSSFile(staticDirPath string) func(w http.ResponseWriter, r *http.Reques
 	}
 }
 
-func GetFavicon(staticDirPath string) func(w http.ResponseWriter, r *http.Request) {
+func (sc Static) GetFavicon() func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
-		iconFilePath := filepath.Join(staticDirPath, "favicon.png")
+		iconFilePath := filepath.Join(sc.staticDirPath, "favicon.png")
 		datas, err := os.ReadFile(iconFilePath)
 		if err != nil {
 			w.WriteHeader(http.StatusNotFound)

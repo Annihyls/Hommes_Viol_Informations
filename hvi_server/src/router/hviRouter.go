@@ -2,8 +2,6 @@ package hvi_router
 
 import (
 	"hvi_server/controllers"
-	"hvi_server/serverconfig"
-	"hvi_server/services"
 	"net/http"
 	"strings"
 )
@@ -57,14 +55,12 @@ func (router *HVIRouter) Delete(uri string, handlerfunc func(w http.ResponseWrit
 	router.mux.HandleFunc(sb.String(), handlerfunc)
 }
 
-func Init(routable Routable, confmap config.ConfMappable, serviceManager services.Manager) {
-	tmplDirPath := confmap.Get(config.TemplateDirPath)
-	routable.Get("/", controllers.GetHomePage(tmplDirPath))
-	routable.Get("/login", controllers.GetLoginPage(tmplDirPath))
-	routable.Post("/login", controllers.Authenticate(serviceManager.GetAuthService()))
-	routable.Get("/person", controllers.GetPersonPage(tmplDirPath, serviceManager.GetPersonService()))
+func Init(routable Routable, cm controllers.Manager) {
+	routable.Get("/", cm.GetHomeController().GetPage())
+	routable.Get("/login", cm.GetLoginController().GetPage())
+	routable.Post("/login", cm.GetLoginController().Authenticate())
+	routable.Get("/person", cm.GetPersonController().GetPage())
 
-	staticDirPath := confmap.Get(config.StaticDirPath)
-	routable.Get("/css/", controllers.GetCSSFile(staticDirPath))
-	routable.Get("/favicon.png", controllers.GetFavicon(staticDirPath))
+	routable.Get("/css/", cm.GetStaticController().GetCSSFile())
+	routable.Get("/favicon.png", cm.GetStaticController().GetFavicon())
 }

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"hvi_server/controllers"
 	db "hvi_server/database"
 	env "hvi_server/environnement"
 	hvi_router "hvi_server/router"
@@ -42,8 +43,9 @@ func main() {
 	}
 	hviLog.Info("Databases connections opened")
 	hviRouter := hvi_router.NewHVIRouter()
-	sm := services.CreateServicesManager(instances)
-	hvi_router.Init(hviRouter, confmap, sm)
+	serviceManager := services.CreateServicesManager(instances)
+	controllerManager := controllers.CreateControllerManager(serviceManager, confmap)
+	hvi_router.Init(hviRouter, controllerManager)
 	hviLog.Info("Routes created")
 	servAddr := confmap.Get(config.ServerHost) + ":" + confmap.Get(config.ServerPort)
 	srv := &http.Server{

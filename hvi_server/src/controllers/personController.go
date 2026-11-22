@@ -9,11 +9,23 @@ import (
 	"uuid"
 )
 
-func GetPersonPage(tmplDirPath string, personService services.Person) func(w http.ResponseWriter, r *http.Request) {
-	tmplLoginPath := filepath.Join(tmplDirPath, "person.html")
+type Person struct {
+	tmplDirPath   string
+	personService services.Person
+}
+
+func createPersonController(tmplDirPath string, personService services.Person) Person {
+	return Person{
+		tmplDirPath:   tmplDirPath,
+		personService: personService,
+	}
+}
+
+func (pc Person) GetPage() func(w http.ResponseWriter, r *http.Request) {
+	tmplLoginPath := filepath.Join(pc.tmplDirPath, "person.html")
 	return func(w http.ResponseWriter, r *http.Request) {
 		id, _ := uuid.Parse("f02b5c6c-4e0f-4b3f-82ce-84ff4ea23aec")
-		personModel, err := personService.GetPersonByID(id)
+		personModel, err := pc.personService.GetPersonByID(id)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 		}
