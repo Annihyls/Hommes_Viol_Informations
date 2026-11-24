@@ -20,9 +20,17 @@ func createHomeController(tmplDirPath string) Home {
 func (hc Home) GetPage() func(w http.ResponseWriter, r *http.Request) {
 	tmplHomePage := filepath.Join(hc.tmplDirPath, "home.html")
 	return func(w http.ResponseWriter, r *http.Request) {
+
+		/* TODO: resolution authenticate in middleware + better token*/
+		var titi struct{ Print bool }
+		cookies, err := r.Cookie("authorization")
+		if err == nil && cookies.Value == "Bearer cepapapitaomamamazou" {
+			titi.Print = true
+		}
+		/* End authenticate test */
 		tmpl := template.Must(template.ParseFiles(tmplHomePage))
 		var buf bytes.Buffer
-		err := tmpl.Execute(&buf, nil)
+		err = tmpl.Execute(&buf, titi)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -30,7 +38,6 @@ func (hc Home) GetPage() func(w http.ResponseWriter, r *http.Request) {
 
 		datas := buf.Bytes()
 		etag := CalculateEtag(datas)
-
 		if r.Header.Get("If-None-Match") == etag {
 			w.WriteHeader(http.StatusNotModified)
 			return

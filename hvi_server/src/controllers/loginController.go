@@ -55,6 +55,17 @@ func (lc Login) Authenticate() func(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if exists {
+			/* TODO: change way to do cookies */
+			http.SetCookie(w, &http.Cookie{
+				Name:     "authorization",
+				Value:    "Bearer cepapapitaomamamazou",
+				Path:     "/",
+				MaxAge:   60,
+				HttpOnly: true,
+				Secure:   true,
+				SameSite: http.SameSiteStrictMode,
+			})
+			/* TODO  */
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
