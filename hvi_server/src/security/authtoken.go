@@ -29,12 +29,10 @@ type TokenInformations struct {
 	expiration int
 }
 
-func (t TokenInformations) toBase64() []byte {
+func (t TokenInformations) toBase64() string {
 	var tokenInfosBytes []byte
 	tokenInfosBytes = fmt.Appendf(tokenInfosBytes, "id:%v,name:%v,role:%v,expiration:%v", t.id, t.name, t.role, t.expiration)
-	tokenInfosBase64 := make([]byte, base64.StdEncoding.EncodedLen(len(tokenInfosBytes)))
-	base64.StdEncoding.Encode(tokenInfosBase64, tokenInfosBytes)
-	return tokenInfosBase64
+	return base64.StdEncoding.EncodeToString(tokenInfosBytes)
 }
 
 func CreateTokenGenerator() TokenGenerator {
@@ -50,13 +48,11 @@ func (tg TokenGenerator) Forge(person *models.Person, maxAge int) string {
 		role:       person.Role,
 		expiration: maxAge,
 	}
-	hash := tg.hashFunc.Sum(ti.toBase64())
+	hash := tg.hashFunc.Sum([]byte(ti.toBase64()))
 	var sb strings.Builder
-	sb.Write(ti.toBase64())
+	sb.WriteString(ti.toBase64())
 	sb.WriteString(Separator)
-	b64Hash := make([]byte, base64.StdEncoding.EncodedLen(len(hash)))
-	base64.StdEncoding.Encode(b64Hash, hash[:])
-	sb.Write(b64Hash)
+	sb.WriteString(base64.StdEncoding.EncodeToString(hash[:]))
 	return sb.String()
 }
 
