@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"net/http"
 	"path/filepath"
+	"strings"
 )
 
 type Home struct {
@@ -21,11 +22,17 @@ func (hc Home) GetPage() func(w http.ResponseWriter, r *http.Request) {
 	tmplHomePage := filepath.Join(hc.tmplDirPath, "home.html")
 	return func(w http.ResponseWriter, r *http.Request) {
 
-		/* TODO: resolution authenticate in middleware + better token*/
+		/* TODO: resolution authenticate in middleware */
 		var titi struct{ Print bool }
 		cookies, err := r.Cookie("authorization")
-		if err == nil && cookies.Value == "Bearer cepapapitaomamamazou" {
-			titi.Print = true
+		if err == nil {
+			token, found := strings.CutPrefix(cookies.Value, "Bearer ")
+			if found {
+				_, errIntrospect := IntrospectToken(token)
+				if errIntrospect == nil {
+					titi.Print = true
+				}
+			}
 		}
 		/* End authenticate test */
 		tmpl := template.Must(template.ParseFiles(tmplHomePage))

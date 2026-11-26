@@ -49,16 +49,16 @@ func (lc Login) Authenticate() func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
 		email := r.FormValue("email")
 		password := security.NewSecureString(r.FormValue("password"))
-		exists, errAuth := lc.authService.Authenticate(email, password)
+		person, errAuth := lc.authService.Authenticate(email, password)
 		if errAuth != nil {
 			http.Error(w, errAuth.Error(), http.StatusInternalServerError)
 			return
 		}
-		if exists {
+		if person != nil {
 			/* TODO: change way to do cookies */
 			http.SetCookie(w, &http.Cookie{
 				Name:     "authorization",
-				Value:    "Bearer cepapapitaomamamazou",
+				Value:    "Bearer " + ForgeToken(person),
 				Path:     "/",
 				MaxAge:   60,
 				HttpOnly: true,

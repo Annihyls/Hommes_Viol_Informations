@@ -1,5 +1,6 @@
 CREATE TABLE IF NOT EXISTS role (
-	name VARCHAR(255) PRIMARY KEY NOT NULL
+	indice SMALLINT PRIMARY KEY NOT NULL,
+	name VARCHAR(15) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS person (
@@ -9,11 +10,10 @@ CREATE TABLE IF NOT EXISTS person (
 	salt VARCHAR(15) NOT NULL,
 	password VARCHAR(255) NOT NULL,
 	is_email_verified BOOL NOT NULL,
-	auth_token VARCHAR(255),
 	date_account_creation TIMESTAMP WITH TIME ZONE NOT NULL,
 	date_last_connexion TIMESTAMP WITH TIME ZONE NOT NULL,
-	role_name VARCHAR(255) NOT NULL,
-	FOREIGN KEY (role_name) REFERENCES role (name)
+	role SMALLINT NOT NULL,
+	FOREIGN KEY (role) REFERENCES role (indice)
 );
 
 CREATE TABLE IF NOT EXISTS category (

@@ -1,6 +1,6 @@
-INSERT INTO role (name) VALUES ('administrator');
-INSERT INTO role (name) VALUES ('user');
-INSERT INTO role (name) VALUES ('moderator');
+INSERT INTO role (indice, name) VALUES (0, 'administrator');
+INSERT INTO role (indice, name) VALUES (1, 'user');
+INSERT INTO role (indice, name) VALUES (2, 'moderator');
 
 INSERT INTO person (
 	id,
@@ -9,10 +9,9 @@ INSERT INTO person (
 	salt,
 	password,
 	is_email_verified,
-	auth_token,
 	date_account_creation,
 	date_last_connexion,
-	role_name
+	role
 ) VALUES (
 	'f02b5c6c-4e0f-4b3f-82ce-84ff4ea23aec',
 	'Vincent',
@@ -20,10 +19,9 @@ INSERT INTO person (
 	'AddToEnd',
 	'a',
 	false,
-	'authentification_token',
 	'2026-10-09 13:50:38 CET',
 	'2026-10-09 13:50:38 CET',
-	'administrator'
+	0
 );
 
 INSERT INTO category (
