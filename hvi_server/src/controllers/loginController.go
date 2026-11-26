@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 )
 
+const maxAgeAuth int = 24 * 60 * 60
+
 type Login struct {
 	tmplDirPath string
 	authService services.Auth
@@ -56,11 +58,12 @@ func (lc Login) Authenticate() func(w http.ResponseWriter, r *http.Request) {
 		}
 		if person != nil {
 			/* TODO: change way to do cookies */
+			tg := security.CreateTokenGenerator()
 			http.SetCookie(w, &http.Cookie{
 				Name:     "authorization",
-				Value:    "Bearer " + ForgeToken(person),
+				Value:    "Bearer " + tg.Forge(person, maxAgeAuth),
 				Path:     "/",
-				MaxAge:   60,
+				MaxAge:   maxAgeAuth,
 				HttpOnly: true,
 				Secure:   true,
 				SameSite: http.SameSiteStrictMode,

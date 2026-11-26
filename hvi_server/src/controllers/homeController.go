@@ -3,6 +3,7 @@ package controllers
 import (
 	"bytes"
 	"html/template"
+	"hvi_server/security"
 	"net/http"
 	"path/filepath"
 	"strings"
@@ -28,7 +29,8 @@ func (hc Home) GetPage() func(w http.ResponseWriter, r *http.Request) {
 		if err == nil {
 			token, found := strings.CutPrefix(cookies.Value, "Bearer ")
 			if found {
-				_, errIntrospect := IntrospectToken(token)
+				tg := security.CreateTokenGenerator()
+				_, errIntrospect := tg.Introspect(token)
 				if errIntrospect == nil {
 					titi.Print = true
 				}
