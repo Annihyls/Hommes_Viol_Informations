@@ -1,10 +1,8 @@
 package controllers
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
+	"fmt"
 	"net/http"
-	"strings"
 )
 
 type ResourceType int
@@ -15,13 +13,18 @@ const (
 	Image
 )
 
+func hashFNV1A(datas []byte) uint64 {
+	var hash uint64 = 14695981039346656037
+	for i := range len(datas) {
+		hash ^= uint64(datas[i])
+		hash *= 1099511628211
+	}
+	return hash
+}
+
 func CalculateEtag(datas []byte) string {
-	hash := sha256.Sum256(datas)
-	var sb strings.Builder
-	sb.WriteString("\"")
-	sb.WriteString(hex.EncodeToString(hash[:]))
-	sb.WriteString("\"")
-	return sb.String()
+	hash := hashFNV1A(datas)
+	return fmt.Sprintf("\"%v\"", hash)
 }
 
 func writeEtagInHeader(w http.ResponseWriter, etag string, rt ResourceType) {
