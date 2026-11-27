@@ -1,6 +1,7 @@
-INSERT INTO role (indice, name) VALUES (0, 'administrator');
-INSERT INTO role (indice, name) VALUES (1, 'user');
+INSERT INTO role (indice, name) VALUES (0, 'new');
+INSERT INTO role (indice, name) VALUES (1, 'advanced');
 INSERT INTO role (indice, name) VALUES (2, 'moderator');
+INSERT INTO role (indice, name) VALUES (3, 'administrator');
 
 INSERT INTO person (
 	id,
@@ -14,14 +15,36 @@ INSERT INTO person (
 	role
 ) VALUES (
 	'f02b5c6c-4e0f-4b3f-82ce-84ff4ea23aec',
-	'Vincent',
-	'vincent.gimbert@yahoo.fr',
+	'admin',
+	'admin@hvi.fr',
 	'AddToEnd',
-	'a',
+	'password',
 	false,
 	'2026-10-09 13:50:38 CET',
 	'2026-10-09 13:50:38 CET',
-	0
+	3
+);
+
+INSERT INTO person (
+	id,
+	name,
+	email,
+	salt,
+	password,
+	is_email_verified,
+	date_account_creation,
+	date_last_connexion,
+	role
+) VALUES (
+	'8886c8b2-1459-45a6-94fb-7ad4ad5d7d42',
+	'modo',
+	'modo@hvi.fr',
+	'AddToEnd',
+	'password',
+	false,
+	'2026-10-09 13:50:38 CET',
+	'2026-10-09 13:50:38 CET',
+	2
 );
 
 INSERT INTO category (

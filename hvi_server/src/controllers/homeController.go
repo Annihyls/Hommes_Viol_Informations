@@ -3,10 +3,10 @@ package controllers
 import (
 	"bytes"
 	"html/template"
-	"hvi_server/security"
+	"hvi_server/middleware"
+	"hvi_server/models"
 	"net/http"
 	"path/filepath"
-	"strings"
 )
 
 type Home struct {
@@ -22,24 +22,18 @@ func createHomeController(tmplDirPath string) Home {
 func (hc Home) GetPage() func(w http.ResponseWriter, r *http.Request) {
 	tmplHomePage := filepath.Join(hc.tmplDirPath, "home.html")
 	return func(w http.ResponseWriter, r *http.Request) {
-
-		/* TODO: resolution authenticate in middleware */
-		var titi struct{ Print bool }
-		cookies, err := r.Cookie("authorization")
-		if err == nil {
-			token, found := strings.CutPrefix(cookies.Value, "Bearer ")
-			if found {
-				tg := security.CreateTokenGenerator()
-				_, errIntrospect := tg.Introspect(token)
-				if errIntrospect == nil {
-					titi.Print = true
-				}
-			}
+		var titi struct {
+			Print bool
+			Name  string
 		}
-		/* End authenticate test */
+		person, ok := r.Context().Value(middleware.Person).(*models.Person)
+		if ok && person != nil {
+			titi.Print = true
+			titi.Name = person.Name
+		}
 		tmpl := template.Must(template.ParseFiles(tmplHomePage))
 		var buf bytes.Buffer
-		err = tmpl.Execute(&buf, titi)
+		err := tmpl.Execute(&buf, titi)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return

@@ -7,6 +7,7 @@ import (
 	"hvi_server/services"
 	"net/http"
 	"path/filepath"
+	"strings"
 )
 
 const maxAgeAuth int = 24 * 60 * 60
@@ -47,7 +48,7 @@ func (lc Login) GetPage() func(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (lc Login) Authenticate() func(w http.ResponseWriter, r *http.Request) {
+func (lc Login) Authenticate(tokenGenerator security.TokenGenerable) func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
 		email := r.FormValue("email")
 		password := security.NewSecureString(r.FormValue("password"))
@@ -58,10 +59,16 @@ func (lc Login) Authenticate() func(w http.ResponseWriter, r *http.Request) {
 		}
 		if person != nil {
 			/* TODO: change way to do cookies */
-			tg := security.CreateTokenGenerator()
+			token, errForge := tokenGenerator.Forge(person, maxAgeAuth)
+			if errForge != nil {
+				http.Error(w, errForge.Error(), http.StatusInternalServerError)
+			}
+			var sb strings.Builder
+			sb.WriteString("Bearer ")
+			sb.WriteString(token)
 			http.SetCookie(w, &http.Cookie{
 				Name:     "authorization",
-				Value:    "Bearer " + tg.Forge(person, maxAgeAuth),
+				Value:    sb.String(),
 				Path:     "/",
 				MaxAge:   maxAgeAuth,
 				HttpOnly: true,

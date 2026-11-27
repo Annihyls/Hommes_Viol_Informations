@@ -4,6 +4,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha512"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"hash"
 	"hvi_server/models"
@@ -14,25 +15,28 @@ import (
 const Separator string = ".HVI."
 
 type TokenGenerable interface {
-	Forge(person *models.Person) string
+	Forge(person *models.Person, maxAge int) (string, error)
 	Introspect(token string) (*models.Person, error)
 }
 
 type TokenGenerator struct {
-	hashFunc hash.Hash
-}
-
-type TokenInformations struct {
-	id         uuid.UUID
-	name       string
-	role       models.Role
+	hashFunc   hash.Hash
 	expiration int
 }
 
-func (t TokenInformations) toBase64() string {
-	var tokenInfosBytes []byte
-	tokenInfosBytes = fmt.Appendf(tokenInfosBytes, "id:%v,name:%v,role:%v,expiration:%v", t.id, t.name, t.role, t.expiration)
-	return base64.StdEncoding.EncodeToString(tokenInfosBytes)
+type PersonInfos struct {
+	Id         uuid.UUID
+	Name       string
+	Role       models.Role
+	Expiration int
+}
+
+func toBase64(object any) (string, error) {
+	tokenInfosBytes, err := json.Marshal(object)
+	if err != nil {
+		return "", fmt.Errorf("fail to marshal type in json: %w", err)
+	}
+	return base64.StdEncoding.EncodeToString(tokenInfosBytes), nil
 }
 
 func CreateTokenGenerator() TokenGenerator {
@@ -41,19 +45,23 @@ func CreateTokenGenerator() TokenGenerator {
 	}
 }
 
-func (tg TokenGenerator) Forge(person *models.Person, maxAge int) string {
-	ti := TokenInformations{
-		id:         person.ID,
-		name:       person.Name,
-		role:       person.Role,
-		expiration: maxAge,
+func (tg TokenGenerator) Forge(person *models.Person, maxAge int) (string, error) {
+	pi := PersonInfos{
+		Id:         person.ID,
+		Name:       person.Name,
+		Role:       person.Role,
+		Expiration: maxAge,
 	}
-	hash := tg.hashFunc.Sum([]byte(ti.toBase64()))
+	b64PI, err := toBase64(pi)
+	if err != nil {
+		return "", fmt.Errorf("fail to convert in base64: %w", err)
+	}
+	hash := tg.hashFunc.Sum([]byte(b64PI))
 	var sb strings.Builder
-	sb.WriteString(ti.toBase64())
+	sb.WriteString(b64PI)
 	sb.WriteString(Separator)
 	sb.WriteString(base64.StdEncoding.EncodeToString(hash[:]))
-	return sb.String()
+	return sb.String(), nil
 }
 
 func (tg TokenGenerator) Introspect(token string) (*models.Person, error) {
@@ -65,10 +73,18 @@ func (tg TokenGenerator) Introspect(token string) (*models.Person, error) {
 	if base64.StdEncoding.EncodeToString(hashVerif[:]) != signature {
 		return nil, fmt.Errorf("body and signature are different")
 	}
-	/*
-	   TODO: Parse the body in models.Person
-	*/
+	datas, errB64 := base64.StdEncoding.DecodeString(body)
+	if errB64 != nil {
+		return nil, fmt.Errorf("fail to process base64 decoding: %w", errB64)
+	}
+	pi := PersonInfos{}
+	errJSON := json.Unmarshal(datas, &pi)
+	if errJSON != nil {
+		return nil, fmt.Errorf("fail to unmarshall json: %w", errJSON)
+	}
+	// TODO: check the expiration
 	return &models.Person{
-		Name: "Vincent",
+		Name: pi.Name,
+		Role: pi.Role,
 	}, nil
 }

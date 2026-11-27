@@ -6,6 +6,7 @@ import (
 	db "hvi_server/database"
 	env "hvi_server/environnement"
 	hvi_router "hvi_server/router"
+	"hvi_server/security"
 	config "hvi_server/serverconfig"
 	"hvi_server/services"
 	"hvi_server/utils/logger"
@@ -42,10 +43,13 @@ func main() {
 		hviLog.Fatal("Fail to open instances in database: %v", dbErr)
 	}
 	hviLog.Info("Databases connections opened")
-	hviRouter := hvi_router.CreateHVIRouter()
 	serviceManager := services.CreateServicesManager(instances)
+	hviLog.Info("Services created")
 	controllerManager := controllers.CreateControllerManager(serviceManager, confmap)
-	hvi_router.Init(hviRouter, controllerManager)
+	hviLog.Info("Controllers created")
+	tokenGenerator := security.CreateTokenGenerator()
+	hviLog.Info("Token generator created")
+	hviRouter := hvi_router.CreateHVIRouter(controllerManager, tokenGenerator)
 	hviLog.Info("Routes created")
 	servAddr := confmap.Get(config.ServerHost) + ":" + confmap.Get(config.ServerPort)
 	srv := &http.Server{

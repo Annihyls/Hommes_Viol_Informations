@@ -5,7 +5,8 @@ import "uuid"
 type Role int
 
 const (
-	Lambda Role = iota
+	New Role = iota
+	Advanced
 	Moderator
 	Administrator
 )
