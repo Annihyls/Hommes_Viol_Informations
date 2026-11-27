@@ -1,20 +1,22 @@
-#!/bin/bash
+#!/bin/sh
 
 export DATABASE_NAME="hvi_database"
 export DATABASE_PORT="5432"
 export PATH_TO_PROJECT="$HOME/Projects/homme_viol_infos"
 
 validate_variable() {
-	local variable_name="$1"
-	local variable_value="$2"
-	if [[ -z "$variable_value" ]]; then
-		echo "Error: $variable_name must be set in your environment" >&2
+	validate_variable_name="$1"
+	validate_variable_value="$2"
+	if [ -z "$validate_variable_value" ]; then
+		echo "Error: $validate_variable_name must be set in your environment" >&2
 		exit 1
 	fi
-	if [[ "$variable_value" == *" "* ]]; then
-        	echo "Error: $variable_name must NOT contains spaces" >&2
+	case "$variable_value" in
+	    *" "* )
+        	echo "Error: $validate_variable_name must NOT contains spaces" >&2
         	exit 1
-        fi
+		;;
+        esac
 }
 
 set -e # stop script when an error occurred
