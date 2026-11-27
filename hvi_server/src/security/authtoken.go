@@ -25,7 +25,7 @@ type TokenGenerator struct {
 }
 
 type PersonInfos struct {
-	Id         uuid.UUID
+	ID         uuid.UUID
 	Name       string
 	Role       models.Role
 	Expiration int
@@ -47,7 +47,7 @@ func CreateTokenGenerator() TokenGenerator {
 
 func (tg TokenGenerator) Forge(person *models.Person, maxAge int) (string, error) {
 	pi := PersonInfos{
-		Id:         person.ID,
+		ID:         person.ID,
 		Name:       person.Name,
 		Role:       person.Role,
 		Expiration: maxAge,
