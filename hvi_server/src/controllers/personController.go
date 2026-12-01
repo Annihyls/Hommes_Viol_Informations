@@ -21,6 +21,10 @@ func createPersonController(tmplDirPath string, personService services.Person) P
 	}
 }
 
+/*
+   HACK: only to test getPerson
+*/
+
 func (pc Person) GetPage() func(w http.ResponseWriter, r *http.Request) {
 	tmplLoginPath := filepath.Join(pc.tmplDirPath, "person.html")
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -51,7 +55,7 @@ func (pc Person) GetPage() func(w http.ResponseWriter, r *http.Request) {
 }
 
 /*
-   Only for tests
+   HACK: only to test http verbs
 */
 
 func (pc Person) Put() func(w http.ResponseWriter, r *http.Request) {
