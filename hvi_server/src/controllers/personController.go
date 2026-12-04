@@ -49,7 +49,7 @@ func (pc Person) GetPage() func(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeEtagInHeader(w, etag, HTML)
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		writeContentTypeHeader(w, HTML)
 		_, _ = w.Write(datas)
 	}
 }

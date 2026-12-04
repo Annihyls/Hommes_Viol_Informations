@@ -32,7 +32,7 @@ func (sc Static) GetCSSFile() func(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeEtagInHeader(w, etag, CSS)
-		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		writeContentTypeHeader(w, CSS)
 		http.ServeFile(w, r, cssFilePath)
 	}
 }
@@ -53,7 +53,7 @@ func (sc Static) GetFavicon() func(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeEtagInHeader(w, etag, Image)
-		w.Header().Set("Content-Type", "image/png")
+		writeContentTypeHeader(w, Image)
 		http.ServeFile(w, r, iconFilePath)
 	}
 }

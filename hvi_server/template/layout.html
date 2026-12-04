@@ -1,0 +1,57 @@
+<!doctype html>
+
+<html lang="fr">
+  
+  <head>
+    
+    <meta charset="utf-8"/>
+    
+    <meta name="author" content="Annihyls"/>
+    
+    <meta name="description" content="Ce site est à la fois un forum pour les victimes et un outil permettant d'avoir des informations sur la réalité que vivent les hommes victimes de viols ou d'autres vices sexuels"/>
+    
+    <link href="/favicon.png" rel="icon" type="image/png">
+
+    <link href="/css/reset.css" rel="stylesheet" type="text/css">
+    
+    <link href="/css/bw.css" rel="stylesheet" type="text/css">
+
+    <title>{{ block "title" . }}{{ end }} - Hommes Viol Informations</title>
+        
+  </head>
+  
+  <body>
+    
+    <header>
+      
+      <nav>
+	
+	<ul>
+	  
+	  <li>
+	    
+	    <a href="/login">Se connecter</a>
+	    
+	  </li>
+	  
+	  <li>
+	    
+	    <a href="/person">Voir utilisateur</a>
+	    
+	  </li>
+	  
+	</ul>
+	
+      </nav>
+      
+    </header>
+    
+    <main>
+      {{block "main-content" .}}{{end}}
+    </main>
+    
+    <footer></footer>
+    
+  </body>
+  
+</html>

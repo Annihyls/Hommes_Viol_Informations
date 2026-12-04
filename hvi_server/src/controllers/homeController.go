@@ -10,30 +10,37 @@ import (
 )
 
 type Home struct {
-	tmplDirPath string
+	layoutPath      string
+	mainContentPath string
 }
 
-func createHomeController(tmplDirPath string) Home {
+type PersonDisplay struct {
+	Print bool
+	Name  string
+}
+
+func createHomeController(layoutPath string, tmplDirPath string) Home {
 	return Home{
-		tmplDirPath: tmplDirPath,
+		layoutPath:      layoutPath,
+		mainContentPath: filepath.Join(tmplDirPath, "home", "home.html"),
 	}
 }
 
 func (hc Home) GetPage() func(w http.ResponseWriter, r *http.Request) {
-	tmplHomePage := filepath.Join(hc.tmplDirPath, "home.html")
 	return func(w http.ResponseWriter, r *http.Request) {
-		var titi struct {
-			Print bool
-			Name  string
-		}
+		var pd PersonDisplay
 		person, ok := r.Context().Value(middleware.Person).(*models.Person)
 		if ok && person != nil {
-			titi.Print = true
-			titi.Name = person.Name
+			pd.Print = true
+			pd.Name = person.Name
 		}
-		tmpl := template.Must(template.ParseFiles(tmplHomePage))
+		tmpl, err := template.ParseFiles(hc.layoutPath, hc.mainContentPath)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 		var buf bytes.Buffer
-		err := tmpl.Execute(&buf, titi)
+		err = tmpl.Execute(&buf, pd)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -46,7 +53,7 @@ func (hc Home) GetPage() func(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeEtagInHeader(w, etag, HTML)
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		writeContentTypeHeader(w, HTML)
 		_, _ = w.Write(datas)
 	}
 }
