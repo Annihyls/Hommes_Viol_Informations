@@ -21,7 +21,7 @@ func CreateControllerManager(sm services.Manager, confMap config.ConfMappable) M
 		homeController:   createHomeController(layoutPath, tmplDirPath),
 		loginController:  createLoginController(layoutPath, tmplDirPath, sm.GetAuthService()),
 		personController: createPersonController(tmplDirPath, sm.GetPersonService()),
-		staticController: createStaticController(staticDirPath),
+		staticController: createStaticController(layoutPath, tmplDirPath, staticDirPath),
 	}
 }
 

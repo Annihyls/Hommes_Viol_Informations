@@ -18,7 +18,8 @@ func CreateHVIRouter(cm controllers.Manager, tokenGenerator security.TokenGenera
 		mux:            http.NewServeMux(),
 		tokenGenerator: tokenGenerator,
 	}
-	hviRouter.Get("/", cm.GetHomeController().GetPage())
+	hviRouter.Get("/{$}", cm.GetHomeController().GetPage())
+	hviRouter.Get("/", cm.GetStaticController().Get404Page())
 	hviRouter.Get("/login", cm.GetLoginController().GetPage())
 	hviRouter.Post("/login", cm.GetLoginController().Authenticate(tokenGenerator))
 	hviRouter.Get("/person", cm.GetPersonController().GetPage())
