@@ -48,8 +48,9 @@ func (pc Person) GetPage() func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusNotModified)
 			return
 		}
-		writeEtagInHeader(w, etag, HTML)
-		writeContentTypeHeader(w, HTML)
+		headerWriteEtag(w, etag)
+		headerWriteContentType(w, HTML)
+		headerWriteCacheControl(w, HTML)
 		_, _ = w.Write(datas)
 	}
 }
