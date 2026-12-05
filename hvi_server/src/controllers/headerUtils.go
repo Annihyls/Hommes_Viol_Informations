@@ -1,6 +1,9 @@
 package controllers
 
-import "net/http"
+import (
+	"hvi_server/httputils"
+	"net/http"
+)
 
 type ResourceType int
 
@@ -8,31 +11,33 @@ const (
 	CSS ResourceType = iota
 	HTML
 	StaticHTML
-	Image
+	Favicon
 )
 
 func headerWriteContentType(w http.ResponseWriter, rt ResourceType) {
 	switch rt {
-	case Image:
+	case Favicon:
 		w.Header().Set("Content-Type", "image/png")
 	case CSS:
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 	default:
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	}
-
 }
 
 func headerWriteCacheControl(w http.ResponseWriter, rt ResourceType) {
 	switch rt {
 	case HTML:
 		w.Header().Set("Cache-Control", "private, no-cache")
+	case Favicon:
+		// 7 days of max age, recommended for PNG favicons
+		w.Header().Set("Cache-Control", "public, max-age=604800, immutable")
 	default:
-		// 7 days for max-age, because we don't update too much static resources
-		w.Header().Set("Cache-Control", "public, max-age=604800, must-revalidate")
+		// 1 day of max age
+		w.Header().Set("Cache-Control", "public, max-age=86400, must-revalidate")
 	}
 }
 
-func headerWriteEtag(w http.ResponseWriter, etag string) {
-	w.Header().Set("ETag", etag)
+func headerWriteEtag(w http.ResponseWriter, etag httputils.Etag) {
+	w.Header().Set("ETag", etag.ToString())
 }

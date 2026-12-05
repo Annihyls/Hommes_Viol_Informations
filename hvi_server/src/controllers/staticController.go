@@ -3,6 +3,7 @@ package controllers
 import (
 	"bytes"
 	"html/template"
+	"hvi_server/httputils"
 	"hvi_server/utils/logger"
 	"net/http"
 	"os"
@@ -28,9 +29,9 @@ func (sc Static) GetCSSFile() func(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		etag := CalculateEtag(datas)
+		etag := httputils.CreateEtag(datas)
 
-		if r.Header.Get("If-None-Match") == etag {
+		if etag.EqualsTo(r.Header.Get("If-None-Match")) {
 			w.WriteHeader(http.StatusNotModified)
 			return
 		}
@@ -49,16 +50,12 @@ func (sc Static) GetFavicon() func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusNotFound)
 			return
 		}
-
-		etag := CalculateEtag(datas)
-
-		if r.Header.Get("If-None-Match") == etag {
-			w.WriteHeader(http.StatusNotModified)
-			return
-		}
-		headerWriteEtag(w, etag)
-		headerWriteContentType(w, Image)
-		headerWriteCacheControl(w, Image)
+		/*
+		   No need to set etag, because favicon is cached
+		   with a specific mecanism for most of browser.
+		*/
+		headerWriteContentType(w, Favicon)
+		headerWriteCacheControl(w, Favicon)
 		_, _ = w.Write(datas)
 	}
 }

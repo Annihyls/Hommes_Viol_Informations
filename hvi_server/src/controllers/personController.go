@@ -3,6 +3,7 @@ package controllers
 import (
 	"bytes"
 	"html/template"
+	"hvi_server/httputils"
 	"hvi_server/services"
 	"hvi_server/utils/logger"
 	"net/http"
@@ -46,9 +47,9 @@ func (pc Person) GetPage() func(w http.ResponseWriter, r *http.Request) {
 		}
 
 		datas := buf.Bytes()
-		etag := CalculateEtag(datas)
+		etag := httputils.CreateEtag(datas)
 
-		if r.Header.Get("If-None-Match") == etag {
+		if etag.EqualsTo(r.Header.Get("If-None-Match")) {
 			w.WriteHeader(http.StatusNotModified)
 			return
 		}
