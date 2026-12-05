@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"hvi_server/middleware"
 	"hvi_server/models"
+	"hvi_server/utils/logger"
 	"net/http"
 	"path/filepath"
 )
@@ -34,15 +35,17 @@ func (hc Home) GetPage() func(w http.ResponseWriter, r *http.Request) {
 			pd.Print = true
 			pd.Name = person.Name
 		}
-		tmpl, err := template.ParseFiles(hc.layoutPath, hc.mainContentPath)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+		tmpl, errParse := template.ParseFiles(hc.layoutPath, hc.mainContentPath)
+		if errParse != nil {
+			logger.Error("%v", errParse)
+			http.Error(w, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
 		var buf bytes.Buffer
-		err = tmpl.Execute(&buf, pd)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+		errTmplExec := tmpl.Execute(&buf, pd)
+		if errTmplExec != nil {
+			logger.Error("%v", errTmplExec)
+			http.Error(w, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
 

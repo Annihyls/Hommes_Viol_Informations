@@ -1,7 +1,9 @@
 package controllers
 
 import (
+	"bytes"
 	"html/template"
+	"hvi_server/utils/logger"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -62,19 +64,21 @@ func (sc Static) GetFavicon() func(w http.ResponseWriter, r *http.Request) {
 }
 
 func (sc Static) Get404Page() func(w http.ResponseWriter, r *http.Request) {
-	page404 := filepath.Join(sc.staticDirPath, "html", "404.html")
+	page404Path := filepath.Join(sc.staticDirPath, "html", "404.html")
+	tmpl, err := template.ParseFiles(page404Path)
+	if err != nil {
+		logger.Fatal("fail to parse [%s], is the file exists ? %v", page404Path, err)
+	}
 	return func(w http.ResponseWriter, r *http.Request) {
-		tmpl, err := template.ParseFiles(page404)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+		var buf bytes.Buffer
+		errTmplExec := tmpl.Execute(&buf, nil)
+		if errTmplExec != nil {
+			logger.Error("%v", errTmplExec)
+			http.Error(w, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
 		headerWriteCacheControl(w, StaticHTML)
 		w.WriteHeader(http.StatusNotFound)
-		err = tmpl.Execute(w, nil)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
+		_, _ = buf.WriteTo(w)
 	}
 }

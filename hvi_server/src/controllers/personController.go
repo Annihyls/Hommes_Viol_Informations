@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"html/template"
 	"hvi_server/services"
+	"hvi_server/utils/logger"
 	"net/http"
 	"path/filepath"
 	"uuid"
@@ -31,13 +32,16 @@ func (pc Person) GetPage() func(w http.ResponseWriter, r *http.Request) {
 		id, _ := uuid.Parse("f02b5c6c-4e0f-4b3f-82ce-84ff4ea23aec")
 		personModel, err := pc.personService.GetPersonByID(id)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			logger.Error("%v", err)
+			http.Error(w, internalErrMsg, http.StatusInternalServerError)
+			return
 		}
 		tmpl := template.Must(template.ParseFiles(tmplLoginPath))
 		var buf bytes.Buffer
-		err = tmpl.Execute(&buf, personModel)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+		errTmplExec := tmpl.Execute(&buf, personModel)
+		if errTmplExec != nil {
+			logger.Error("%v", errTmplExec)
+			http.Error(w, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
 

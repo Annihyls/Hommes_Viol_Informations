@@ -18,19 +18,18 @@ import (
 )
 
 func main() {
-	hviLog := logger.CreateHVILogger()
-	hviLog.Info("Server starting boot...")
+	logger.Info("Server starting boot...")
 	envVarMap, envErr := env.CreateVarMap()
 	if envErr != nil {
-		hviLog.Fatal("Fail to retrieve environment variables: %v", envErr)
+		logger.Fatal("Fail to retrieve environment variables: %v", envErr)
 	}
-	hviLog.Info("environnement variables retrieved")
+	logger.Info("environnement variables retrieved")
 	cfr := config.NewConfFileReader()
-	confmap, cfgErr := config.Load(cfr, envVarMap, hviLog)
+	confmap, cfgErr := config.Load(cfr, envVarMap)
 	if cfgErr != nil {
-		hviLog.Fatal("Fail to load configuration: %v", cfgErr)
+		logger.Fatal("Fail to load configuration: %v", cfgErr)
 	}
-	hviLog.Info("hvi_server.conf loaded")
+	logger.Info("hvi_server.conf loaded")
 
 	instances, dbErr := db.CreateInstances(
 		confmap,
@@ -40,17 +39,17 @@ func main() {
 		},
 	)
 	if dbErr != nil {
-		hviLog.Fatal("Fail to open instances in database: %v", dbErr)
+		logger.Fatal("Fail to open instances in database: %v", dbErr)
 	}
-	hviLog.Info("Databases connections opened")
+	logger.Info("Databases connections opened")
 	serviceManager := services.CreateServicesManager(instances)
-	hviLog.Info("Services created")
+	logger.Info("Services created")
 	controllerManager := controllers.CreateControllerManager(serviceManager, confmap)
-	hviLog.Info("Controllers created")
+	logger.Info("Controllers created")
 	tokenGenerator := security.CreateTokenGenerator()
-	hviLog.Info("Token generator created")
+	logger.Info("Token generator created")
 	hviRouter := hvi_router.CreateHVIRouter(controllerManager, tokenGenerator)
-	hviLog.Info("Routes created")
+	logger.Info("Routes created")
 	servAddr := confmap.Get(config.ServerHost) + ":" + confmap.Get(config.ServerPort)
 	srv := &http.Server{
 		Addr:    servAddr,
@@ -60,11 +59,11 @@ func main() {
 	go func() {
 		if err := srv.ListenAndServe(); err != nil &&
 			err != http.ErrServerClosed {
-			hviLog.Error("%v\n", err)
+			logger.Error("%v\n", err)
 			return
 		}
 	}()
-	hviLog.Info("Server started at: http://%s", servAddr)
+	logger.Info("Server started at: http://%s", servAddr)
 
 	sig := make(chan os.Signal, 2)
 	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
@@ -74,12 +73,12 @@ func main() {
 	defer cancel()
 
 	if err := srv.Shutdown(ctx); err != nil {
-		hviLog.Fatal("Fail to shutdown server: %v", err)
+		logger.Fatal("Fail to shutdown server: %v", err)
 	}
 
 	if err := instances.Close(); err != nil {
-		hviLog.Fatal("Fail to close instances in database: %v", err)
+		logger.Fatal("Fail to close instances in database: %v", err)
 	}
-	hviLog.Info("All database connections closed")
-	hviLog.Info("Server stopped")
+	logger.Info("All database connections closed")
+	logger.Info("Server stopped")
 }

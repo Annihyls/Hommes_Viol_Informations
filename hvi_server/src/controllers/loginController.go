@@ -6,6 +6,7 @@ import (
 	"html/template"
 	"hvi_server/security"
 	"hvi_server/services"
+	"hvi_server/utils/logger"
 	"net/http"
 	"path/filepath"
 )
@@ -28,16 +29,18 @@ func createLoginController(layoutPath string, tmplDirPath string, authService se
 
 func (lc Login) GetPage() func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
-		tmpl, err := template.ParseFiles(lc.layoutPath, lc.mainContentPath)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+		tmpl, errParse := template.ParseFiles(lc.layoutPath, lc.mainContentPath)
+		if errParse != nil {
+			logger.Error("%v", errParse)
+			http.Error(w, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
 
 		var buf bytes.Buffer
-		err = tmpl.Execute(&buf, nil)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+		errTmplExec := tmpl.Execute(&buf, nil)
+		if errTmplExec != nil {
+			logger.Error("%v", errTmplExec)
+			http.Error(w, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
 
@@ -60,17 +63,19 @@ func (lc Login) Authenticate(tokenGenerator security.TokenGenerable) func(w http
 		email := r.FormValue("email")
 		password := security.NewSecureString(r.FormValue("password"))
 		person, errAuth := lc.authService.Authenticate(email, password)
-		if errAuth != nil {
-			http.Error(w, errAuth.Error(), http.StatusInternalServerError)
-			return
-		}
 		if person == nil || errors.Is(errAuth, &services.ErrDatasNotFound{}) {
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
 		}
+		if errAuth != nil {
+			logger.Error("%v", errAuth)
+			http.Error(w, internalErrMsg, http.StatusInternalServerError)
+			return
+		}
 		token, errForge := tokenGenerator.Forge(person, maxAgeAuth)
 		if errForge != nil {
-			http.Error(w, errForge.Error(), http.StatusInternalServerError)
+			logger.Error("%v", errForge)
+			http.Error(w, internalErrMsg, http.StatusInternalServerError)
 		}
 		setCookie(w, token, maxAgeAuth)
 		http.Redirect(w, r, "/", http.StatusSeeOther)
