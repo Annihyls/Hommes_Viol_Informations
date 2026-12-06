@@ -14,31 +14,42 @@ import (
 
 const maxAgeAuth int = 24 * 60 * 60
 
-type Login struct {
+type Auth struct {
 	layoutPath      string
 	mainContentPath string
 	authService     services.Auth
 }
 
-func createLoginController(layoutPath string, tmplDirPath string, authService services.Auth) Login {
-	return Login{
+func createAuthController(layoutPath string, tmplDirPath string, authService services.Auth) Auth {
+	return Auth{
 		layoutPath:      layoutPath,
 		mainContentPath: filepath.Join(tmplDirPath, "login", "login.html"),
 		authService:     authService,
 	}
 }
 
-func (lc Login) GetPage() func(response http.ResponseWriter, request *http.Request) {
+func (ac Auth) GetLoginPage() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
-		tmpl, errParse := template.ParseFiles(lc.layoutPath, lc.mainContentPath)
+		tmpl, errParse := template.ParseFiles(ac.layoutPath, ac.mainContentPath)
 		if errParse != nil {
 			logger.Error("on get login page: %v", errParse)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
 
+		var toto struct {
+			AuthFailed bool
+		}
+		toto.AuthFailed = false
+
+		cookie, err := request.Cookie(string(httputils.LoginAuthFail))
+		if err == nil && cookie.Value == "fail" {
+			toto.AuthFailed = true
+			headerDeleteCookie(response, cookie)
+		}
+
 		var buf bytes.Buffer
-		errTmplExec := tmpl.Execute(&buf, nil)
+		errTmplExec := tmpl.Execute(&buf, toto)
 		if errTmplExec != nil {
 			logger.Error("on get login page: %v", errTmplExec)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
@@ -59,12 +70,24 @@ func (lc Login) GetPage() func(response http.ResponseWriter, request *http.Reque
 	}
 }
 
-func (lc Login) Authenticate(tokenGenerator security.TokenGenerable) func(response http.ResponseWriter, request *http.Request) {
+func (ac Auth) Logout() func(response http.ResponseWriter, request *http.Request) {
+	return func(response http.ResponseWriter, request *http.Request) {
+		cookie, err := request.Cookie(string(httputils.AuthCookieName))
+		if err == nil {
+			headerDeleteCookie(response, cookie)
+		}
+		http.Redirect(response, request, "/", http.StatusSeeOther)
+	}
+}
+
+func (ac Auth) Authenticate(tokenGenerator security.TokenGenerable) func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
 		email := request.FormValue("email")
 		password := security.NewSecureString(request.FormValue("password"))
-		person, errAuth := lc.authService.Authenticate(email, password)
+		person, errAuth := ac.authService.Authenticate(email, password)
 		if person == nil || errors.Is(errAuth, &services.ErrDatasNotFound{}) {
+			flashCookie := httputils.CreateFlashCookie(httputils.LoginAuthFail, "fail")
+			headerSetCookie(response, flashCookie)
 			http.Redirect(response, request, "/login", http.StatusSeeOther)
 			return
 		}

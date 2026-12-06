@@ -1,23 +1,35 @@
 package httputils
 
-import "fmt"
+import "net/http"
 
 const AuthCookieName = "auth_token"
 
-type AuthCookie struct {
-	name   string
-	value  string
-	maxAge int
-}
-
-func CreateAuthorizationCookie(token string, maxAge int) AuthCookie {
-	return AuthCookie{
-		name:   AuthCookieName,
-		value:  token,
-		maxAge: maxAge,
+func CreateAuthorizationCookie(token string, maxAge int) *http.Cookie {
+	return &http.Cookie{
+		Name:     AuthCookieName,
+		Value:    token,
+		MaxAge:   maxAge,
+		Path:     "/",
+		Secure:   true,
+		HttpOnly: true,
+		SameSite: http.SameSiteStrictMode,
 	}
 }
 
-func (c AuthCookie) ToHeaderString() string {
-	return fmt.Sprintf("%s=%s; Max-Age=%d; Path=/; Secure; HttpOnly; SameSite=Strict;", c.name, c.value, c.maxAge)
+type FlashCookieName string
+
+const (
+	LoginAuthFail FlashCookieName = "log_auth_fail"
+)
+
+func CreateFlashCookie(name FlashCookieName, value string) *http.Cookie {
+	return &http.Cookie{
+		Name:     string(name),
+		Value:    value,
+		MaxAge:   86400,
+		Path:     "/",
+		Secure:   true,
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+	}
 }

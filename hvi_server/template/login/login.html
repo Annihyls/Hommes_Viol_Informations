@@ -35,5 +35,7 @@
       <button type="submit">Se connecter</button>
       
     </form>
-
+    {{if .AuthFailed}}
+    <p>Email ou Mot de passe incorrect</p>
+    {{end}}
 {{end}}

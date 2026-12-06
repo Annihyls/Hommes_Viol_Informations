@@ -18,8 +18,13 @@ func headerGetEtag(request *http.Request) string {
 	return request.Header.Get("If-None-Match")
 }
 
-func headerSetCookie(response http.ResponseWriter, c httputils.AuthCookie) {
-	response.Header().Set("Set-Cookie", c.ToHeaderString())
+func headerSetCookie(response http.ResponseWriter, c *http.Cookie) {
+	http.SetCookie(response, c)
+}
+
+func headerDeleteCookie(response http.ResponseWriter, c *http.Cookie) {
+	c.MaxAge = -1
+	http.SetCookie(response, c)
 }
 
 func headerWriteContentType(response http.ResponseWriter, rt ResourceType) {
