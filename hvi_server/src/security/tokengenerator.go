@@ -39,10 +39,12 @@ func toBase64(object any) (string, error) {
 	return base64.StdEncoding.EncodeToString(tokenInfosBytes), nil
 }
 
-func CreateTokenGenerator() TokenGenerator {
-	return TokenGenerator{
-		hashFunc: hmac.New(sha512.New, []byte("my secrete key")),
+func CreateTokenGenerator(secreteKey *SecureString) TokenGenerator {
+	tg := TokenGenerator{
+		hashFunc: hmac.New(sha512.New, secreteKey.GetContent()),
 	}
+	secreteKey.Destroy()
+	return tg
 }
 
 func (tg TokenGenerator) Forge(person *models.Person, maxAge int) (string, error) {

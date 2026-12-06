@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"context"
+	"hvi_server/httputils"
 	"hvi_server/security"
 	"net/http"
 	"strings"
@@ -31,16 +32,13 @@ const (
 
 func TokenIntrospecter(next http.Handler, tokenGenerator security.TokenGenerable) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		cookies, err := r.Cookie("authorization")
+		cookies, err := r.Cookie(httputils.AuthCookieName)
 		if err == nil {
-			token, found := strings.CutPrefix(cookies.Value, "Bearer ")
-			if found {
-				personInfos, errIntrospect := tokenGenerator.Introspect(token)
-				if errIntrospect == nil {
-					ctx := context.WithValue(r.Context(), Person, personInfos)
-					next.ServeHTTP(w, r.WithContext(ctx))
-					return
-				}
+			personInfos, errIntrospect := tokenGenerator.Introspect(cookies.Value)
+			if errIntrospect == nil {
+				ctx := context.WithValue(r.Context(), Person, personInfos)
+				next.ServeHTTP(w, r.WithContext(ctx))
+				return
 			}
 		}
 		next.ServeHTTP(w, r)

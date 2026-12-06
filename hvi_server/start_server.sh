@@ -8,6 +8,7 @@ if [ "$1" = "test" ]; then
     unset USER_EXTERNAL_LOGIN
     unset USER_EXTERNAL_PASSWORD
     unset HVI_SERVER_CONF
+    unset SECRETE_KEY_SHA512
     mkdir -p ../coverage-report
     go test -v -coverprofile=../coverage-report/coverage.out ./...
     go tool cover -html=../coverage-report/coverage.out \

@@ -2,6 +2,8 @@ package httputils
 
 import "fmt"
 
+const AuthCookieName = "auth_token"
+
 type AuthCookie struct {
 	name   string
 	value  string
@@ -10,8 +12,8 @@ type AuthCookie struct {
 
 func CreateAuthorizationCookie(token string, maxAge int) AuthCookie {
 	return AuthCookie{
-		name:   "authorization",
-		value:  fmt.Sprintf("Bearer %s", token),
+		name:   AuthCookieName,
+		value:  token,
 		maxAge: maxAge,
 	}
 }

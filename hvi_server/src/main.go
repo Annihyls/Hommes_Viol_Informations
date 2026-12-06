@@ -46,7 +46,7 @@ func main() {
 	logger.Info("Services created")
 	controllerManager := controllers.CreateControllerManager(serviceManager, confmap)
 	logger.Info("Controllers created")
-	tokenGenerator := security.CreateTokenGenerator()
+	tokenGenerator := security.CreateTokenGenerator(envVarMap.SecureGet(env.SecreteKeySHA512))
 	logger.Info("Token generator created")
 	hviRouter := hvi_router.CreateHVIRouter(controllerManager, tokenGenerator)
 	logger.Info("Routes created")
