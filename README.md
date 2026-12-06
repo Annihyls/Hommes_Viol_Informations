@@ -20,6 +20,7 @@ export USER_EXTERNAL_LOGIN=""
 export USER_EXTERNAL_PASSWORD=""
  
 export HVI_SERVER_CONF=""
+export SECRETE_KEY_SHA512=""
 # ------------------------------------#
 ```
 You replace "" by your wanted configuration.
