@@ -86,6 +86,7 @@ func (tg TokenGenerator) Introspect(token string) (*models.Person, error) {
 	}
 	// TODO: check the expiration
 	return &models.Person{
+		ID:   pi.ID,
 		Name: pi.Name,
 		Role: pi.Role,
 	}, nil

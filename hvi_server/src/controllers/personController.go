@@ -4,11 +4,12 @@ import (
 	"bytes"
 	"html/template"
 	"hvi_server/httputils"
+	"hvi_server/middleware"
+	"hvi_server/models"
 	"hvi_server/services"
 	"hvi_server/utils/logger"
 	"net/http"
 	"path/filepath"
-	"uuid"
 )
 
 type Person struct {
@@ -30,8 +31,12 @@ func createPersonController(tmplDirPath string, personService services.Person) P
 func (pc Person) GetPage() func(response http.ResponseWriter, request *http.Request) {
 	tmplLoginPath := filepath.Join(pc.tmplDirPath, "person.html")
 	return func(response http.ResponseWriter, request *http.Request) {
-		id, _ := uuid.Parse("f02b5c6c-4e0f-4b3f-82ce-84ff4ea23aec")
-		personModel, err := pc.personService.GetPersonByID(id)
+		personFromToken, ok := request.Context().Value(middleware.Person).(*models.Person)
+		if !ok || personFromToken == nil {
+			http.Error(response, "Veuillez vous connecter pour accéder à cette ressource.", http.StatusUnauthorized)
+			return
+		}
+		personModel, err := pc.personService.GetPersonByID(personFromToken.ID)
 		if err != nil {
 			logger.Error("%v", err)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
