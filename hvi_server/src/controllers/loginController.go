@@ -28,12 +28,12 @@ func createLoginController(layoutPath string, tmplDirPath string, authService se
 	}
 }
 
-func (lc Login) GetPage() func(w http.ResponseWriter, r *http.Request) {
-	return func(w http.ResponseWriter, r *http.Request) {
+func (lc Login) GetPage() func(response http.ResponseWriter, request *http.Request) {
+	return func(response http.ResponseWriter, request *http.Request) {
 		tmpl, errParse := template.ParseFiles(lc.layoutPath, lc.mainContentPath)
 		if errParse != nil {
 			logger.Error("on get login page: %v", errParse)
-			http.Error(w, internalErrMsg, http.StatusInternalServerError)
+			http.Error(response, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
 
@@ -41,45 +41,45 @@ func (lc Login) GetPage() func(w http.ResponseWriter, r *http.Request) {
 		errTmplExec := tmpl.Execute(&buf, nil)
 		if errTmplExec != nil {
 			logger.Error("on get login page: %v", errTmplExec)
-			http.Error(w, internalErrMsg, http.StatusInternalServerError)
+			http.Error(response, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
 
 		datas := buf.Bytes()
 		etag := httputils.CreateEtag(datas)
 
-		if etag.EqualsTo(r.Header.Get("If-None-Match")) {
-			w.WriteHeader(http.StatusNotModified)
+		if etag.EqualsTo(headerGetEtag(request)) {
+			response.WriteHeader(http.StatusNotModified)
 			return
 		}
-		headerWriteEtag(w, etag)
-		headerWriteContentType(w, HTML)
-		headerWriteCacheControl(w, HTML)
-		_, _ = w.Write(datas)
+		headerWriteEtag(response, etag)
+		headerWriteContentType(response, HTML)
+		headerWriteCacheControl(response, HTML)
+		_, _ = response.Write(datas)
 	}
 }
 
-func (lc Login) Authenticate(tokenGenerator security.TokenGenerable) func(w http.ResponseWriter, r *http.Request) {
-	return func(w http.ResponseWriter, r *http.Request) {
-		email := r.FormValue("email")
-		password := security.NewSecureString(r.FormValue("password"))
+func (lc Login) Authenticate(tokenGenerator security.TokenGenerable) func(response http.ResponseWriter, request *http.Request) {
+	return func(response http.ResponseWriter, request *http.Request) {
+		email := request.FormValue("email")
+		password := security.NewSecureString(request.FormValue("password"))
 		person, errAuth := lc.authService.Authenticate(email, password)
 		if person == nil || errors.Is(errAuth, &services.ErrDatasNotFound{}) {
-			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			http.Redirect(response, request, "/login", http.StatusSeeOther)
 			return
 		}
 		if errAuth != nil {
 			logger.Error("autentificate: %v", errAuth)
-			http.Error(w, internalErrMsg, http.StatusInternalServerError)
+			http.Error(response, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
 		token, errForge := tokenGenerator.Forge(person, maxAgeAuth)
 		if errForge != nil {
 			logger.Error("authentificate: %v", errForge)
-			http.Error(w, internalErrMsg, http.StatusInternalServerError)
+			http.Error(response, internalErrMsg, http.StatusInternalServerError)
 		}
 		cookie := httputils.CreateAuthorizationCookie(token, maxAgeAuth)
-		headerSetCookie(w, cookie)
-		http.Redirect(w, r, "/", http.StatusSeeOther)
+		headerSetCookie(response, cookie)
+		http.Redirect(response, request, "/", http.StatusSeeOther)
 	}
 }

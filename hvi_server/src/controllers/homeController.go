@@ -28,10 +28,10 @@ func createHomeController(layoutPath string, tmplDirPath string) Home {
 	}
 }
 
-func (hc Home) GetPage() func(w http.ResponseWriter, r *http.Request) {
-	return func(w http.ResponseWriter, r *http.Request) {
+func (hc Home) GetPage() func(response http.ResponseWriter, request *http.Request) {
+	return func(response http.ResponseWriter, request *http.Request) {
 		var pd PersonDisplay
-		person, ok := r.Context().Value(middleware.Person).(*models.Person)
+		person, ok := request.Context().Value(middleware.Person).(*models.Person)
 		if ok && person != nil {
 			pd.Print = true
 			pd.Name = person.Name
@@ -39,26 +39,26 @@ func (hc Home) GetPage() func(w http.ResponseWriter, r *http.Request) {
 		tmpl, errParse := template.ParseFiles(hc.layoutPath, hc.mainContentPath)
 		if errParse != nil {
 			logger.Error("on get home page: %v", errParse)
-			http.Error(w, internalErrMsg, http.StatusInternalServerError)
+			http.Error(response, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
 		var buf bytes.Buffer
 		errTmplExec := tmpl.Execute(&buf, pd)
 		if errTmplExec != nil {
 			logger.Error("on get home page: %v", errTmplExec)
-			http.Error(w, internalErrMsg, http.StatusInternalServerError)
+			http.Error(response, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
 
 		datas := buf.Bytes()
 		etag := httputils.CreateEtag(datas)
-		if etag.EqualsTo(r.Header.Get("If-None-Match")) {
-			w.WriteHeader(http.StatusNotModified)
+		if etag.EqualsTo(headerGetEtag(request)) {
+			response.WriteHeader(http.StatusNotModified)
 			return
 		}
-		headerWriteEtag(w, etag)
-		headerWriteContentType(w, HTML)
-		headerWriteCacheControl(w, HTML)
-		_, _ = w.Write(datas)
+		headerWriteEtag(response, etag)
+		headerWriteContentType(response, HTML)
+		headerWriteCacheControl(response, HTML)
+		_, _ = response.Write(datas)
 	}
 }

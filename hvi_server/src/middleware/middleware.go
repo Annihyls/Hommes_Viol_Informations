@@ -9,18 +9,18 @@ import (
 )
 
 func HTTPMethodOverride(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == http.MethodPost {
-			if err := r.ParseForm(); err == nil {
-				method := strings.ToUpper(r.FormValue("_method"))
+	return http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
+		if request.Method == http.MethodPost {
+			if err := request.ParseForm(); err == nil {
+				method := strings.ToUpper(request.FormValue("_method"))
 
 				switch method {
 				case http.MethodPut, http.MethodPatch, http.MethodDelete:
-					r.Method = method
+					request.Method = method
 				}
 			}
 		}
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(response, request)
 	})
 }
 
@@ -31,16 +31,16 @@ const (
 )
 
 func TokenIntrospecter(next http.Handler, tokenGenerator security.TokenGenerable) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		cookies, err := r.Cookie(httputils.AuthCookieName)
+	return http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
+		cookies, err := request.Cookie(httputils.AuthCookieName)
 		if err == nil {
 			personInfos, errIntrospect := tokenGenerator.Introspect(cookies.Value)
 			if errIntrospect == nil {
-				ctx := context.WithValue(r.Context(), Person, personInfos)
-				next.ServeHTTP(w, r.WithContext(ctx))
+				ctx := context.WithValue(request.Context(), Person, personInfos)
+				next.ServeHTTP(response, request.WithContext(ctx))
 				return
 			}
 		}
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(response, request)
 	})
 }

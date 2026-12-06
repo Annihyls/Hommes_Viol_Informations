@@ -14,34 +14,38 @@ const (
 	Favicon
 )
 
-func headerSetCookie(w http.ResponseWriter, c httputils.AuthCookie) {
-	w.Header().Set("Set-Cookie", c.ToHeaderString())
+func headerGetEtag(request *http.Request) string {
+	return request.Header.Get("If-None-Match")
 }
 
-func headerWriteContentType(w http.ResponseWriter, rt ResourceType) {
+func headerSetCookie(response http.ResponseWriter, c httputils.AuthCookie) {
+	response.Header().Set("Set-Cookie", c.ToHeaderString())
+}
+
+func headerWriteContentType(response http.ResponseWriter, rt ResourceType) {
 	switch rt {
 	case Favicon:
-		w.Header().Set("Content-Type", "image/png")
+		response.Header().Set("Content-Type", "image/png")
 	case CSS:
-		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		response.Header().Set("Content-Type", "text/css; charset=utf-8")
 	default:
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		response.Header().Set("Content-Type", "text/html; charset=utf-8")
 	}
 }
 
-func headerWriteCacheControl(w http.ResponseWriter, rt ResourceType) {
+func headerWriteCacheControl(response http.ResponseWriter, rt ResourceType) {
 	switch rt {
 	case HTML:
-		w.Header().Set("Cache-Control", "private, no-cache")
+		response.Header().Set("Cache-Control", "private, no-cache")
 	case Favicon:
 		// 7 days of max age, recommended for PNG favicons
-		w.Header().Set("Cache-Control", "public, max-age=604800, immutable")
+		response.Header().Set("Cache-Control", "public, max-age=604800, immutable")
 	default:
 		// 1 day of max age
-		w.Header().Set("Cache-Control", "public, max-age=86400, must-revalidate")
+		response.Header().Set("Cache-Control", "public, max-age=86400, must-revalidate")
 	}
 }
 
-func headerWriteEtag(w http.ResponseWriter, etag httputils.Etag) {
-	w.Header().Set("ETag", etag.ToString())
+func headerWriteEtag(response http.ResponseWriter, etag httputils.Etag) {
+	response.Header().Set("ETag", etag.ToString())
 }
