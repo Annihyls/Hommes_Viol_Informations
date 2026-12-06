@@ -77,6 +77,7 @@ func (lc Login) Authenticate(tokenGenerator security.TokenGenerable) func(respon
 		if errForge != nil {
 			logger.Error("authentificate: %v", errForge)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
+			return
 		}
 		cookie := httputils.CreateAuthorizationCookie(token, maxAgeAuth)
 		headerSetCookie(response, cookie)
