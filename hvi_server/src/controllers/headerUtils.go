@@ -14,6 +14,10 @@ const (
 	Favicon
 )
 
+func headerSetCookie(w http.ResponseWriter, c httputils.AuthCookie) {
+	w.Header().Set("Set-Cookie", c.ToHeaderString())
+}
+
 func headerWriteContentType(w http.ResponseWriter, rt ResourceType) {
 	switch rt {
 	case Favicon:

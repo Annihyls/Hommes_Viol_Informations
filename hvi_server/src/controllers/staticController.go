@@ -70,7 +70,7 @@ func (sc Static) Get404Page() func(w http.ResponseWriter, r *http.Request) {
 		var buf bytes.Buffer
 		errTmplExec := tmpl.Execute(&buf, nil)
 		if errTmplExec != nil {
-			logger.Error("%v", errTmplExec)
+			logger.Error("on get 404 page: %v", errTmplExec)
 			http.Error(w, internalErrMsg, http.StatusInternalServerError)
 			return
 		}

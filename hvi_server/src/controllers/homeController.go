@@ -38,14 +38,14 @@ func (hc Home) GetPage() func(w http.ResponseWriter, r *http.Request) {
 		}
 		tmpl, errParse := template.ParseFiles(hc.layoutPath, hc.mainContentPath)
 		if errParse != nil {
-			logger.Error("%v", errParse)
+			logger.Error("on get home page: %v", errParse)
 			http.Error(w, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
 		var buf bytes.Buffer
 		errTmplExec := tmpl.Execute(&buf, pd)
 		if errTmplExec != nil {
-			logger.Error("%v", errTmplExec)
+			logger.Error("on get home page: %v", errTmplExec)
 			http.Error(w, internalErrMsg, http.StatusInternalServerError)
 			return
 		}

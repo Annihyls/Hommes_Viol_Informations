@@ -32,7 +32,7 @@ func (lc Login) GetPage() func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
 		tmpl, errParse := template.ParseFiles(lc.layoutPath, lc.mainContentPath)
 		if errParse != nil {
-			logger.Error("%v", errParse)
+			logger.Error("on get login page: %v", errParse)
 			http.Error(w, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
@@ -40,7 +40,7 @@ func (lc Login) GetPage() func(w http.ResponseWriter, r *http.Request) {
 		var buf bytes.Buffer
 		errTmplExec := tmpl.Execute(&buf, nil)
 		if errTmplExec != nil {
-			logger.Error("%v", errTmplExec)
+			logger.Error("on get login page: %v", errTmplExec)
 			http.Error(w, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
@@ -69,16 +69,17 @@ func (lc Login) Authenticate(tokenGenerator security.TokenGenerable) func(w http
 			return
 		}
 		if errAuth != nil {
-			logger.Error("%v", errAuth)
+			logger.Error("autentificate: %v", errAuth)
 			http.Error(w, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
 		token, errForge := tokenGenerator.Forge(person, maxAgeAuth)
 		if errForge != nil {
-			logger.Error("%v", errForge)
+			logger.Error("authentificate: %v", errForge)
 			http.Error(w, internalErrMsg, http.StatusInternalServerError)
 		}
-		setCookie(w, token, maxAgeAuth)
+		cookie := httputils.CreateAuthorizationCookie(token, maxAgeAuth)
+		headerSetCookie(w, cookie)
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 	}
 }
