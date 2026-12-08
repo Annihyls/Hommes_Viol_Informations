@@ -33,7 +33,9 @@ func (pc Person) GetPage() func(response http.ResponseWriter, request *http.Requ
 	return func(response http.ResponseWriter, request *http.Request) {
 		personFromToken, ok := request.Context().Value(middleware.Person).(*models.Person)
 		if !ok || personFromToken == nil {
-			http.Error(response, "Veuillez vous connecter pour accéder à cette ressource.", http.StatusUnauthorized)
+			flashCookie := httputils.CreateFlashCookie(httputils.LinkBeforeAskLogin, "/person")
+			headerSetCookie(response, flashCookie)
+			http.Redirect(response, request, "/login", http.StatusSeeOther)
 			return
 		}
 		personModel, err := pc.personService.GetPersonByID(personFromToken.ID)

@@ -19,7 +19,8 @@ func CreateAuthorizationCookie(token string, maxAge int) *http.Cookie {
 type FlashCookieName string
 
 const (
-	LoginAuthFail FlashCookieName = "log_auth_fail"
+	LinkBeforeAskLogin FlashCookieName = "next_follow"
+	LoginAuthFail      FlashCookieName = "log_auth_fail"
 )
 
 func CreateFlashCookie(name FlashCookieName, value string) *http.Cookie {
@@ -30,6 +31,6 @@ func CreateFlashCookie(name FlashCookieName, value string) *http.Cookie {
 		Path:     "/",
 		Secure:   true,
 		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
+		SameSite: http.SameSiteStrictMode,
 	}
 }

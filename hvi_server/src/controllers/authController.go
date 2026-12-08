@@ -5,11 +5,14 @@ import (
 	"errors"
 	"html/template"
 	"hvi_server/httputils"
+	"hvi_server/models"
 	"hvi_server/security"
 	"hvi_server/services"
 	"hvi_server/utils/logger"
 	"net/http"
+	"net/url"
 	"path/filepath"
+	"strings"
 )
 
 const maxAgeAuth int = 24 * 60 * 60
@@ -80,6 +83,45 @@ func (ac Auth) Logout() func(response http.ResponseWriter, request *http.Request
 	}
 }
 
+func forgeAndSetAuthTokenCookie(response http.ResponseWriter, tokenGenerator security.TokenGenerable, person *models.Person) error {
+	token, errForge := tokenGenerator.Forge(person, maxAgeAuth)
+	if errForge != nil {
+		return errForge
+	}
+	authCookie := httputils.CreateAuthorizationCookie(token, maxAgeAuth)
+	headerSetCookie(response, authCookie)
+	return nil
+}
+
+func getValidURI(raw string) string {
+	fallback := "/"
+	if raw == "" ||
+		raw[0] != '/' ||
+		strings.HasPrefix(raw, "//") ||
+		strings.HasPrefix(raw, "/\\") ||
+		strings.ContainsAny(raw, "\\\t\r\n") {
+		return fallback
+	}
+	rawParsed, err := url.Parse(raw)
+	if err != nil ||
+		rawParsed.Scheme != "" ||
+		rawParsed.Host != "" ||
+		rawParsed.User != nil {
+		return fallback
+	}
+	return rawParsed.RequestURI()
+}
+
+func getNextURI(response http.ResponseWriter, request *http.Request) string {
+	followCookie, errCookie := request.Cookie(string(httputils.LinkBeforeAskLogin))
+	if errCookie != nil || followCookie == nil {
+		return "/"
+	}
+	nextURI := getValidURI(followCookie.Value)
+	headerDeleteCookie(response, followCookie)
+	return nextURI
+}
+
 func (ac Auth) Authenticate(tokenGenerator security.TokenGenerable) func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
 		email := request.FormValue("email")
@@ -96,14 +138,14 @@ func (ac Auth) Authenticate(tokenGenerator security.TokenGenerable) func(respons
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
-		token, errForge := tokenGenerator.Forge(person, maxAgeAuth)
+
+		errForge := forgeAndSetAuthTokenCookie(response, tokenGenerator, person)
 		if errForge != nil {
 			logger.Error("authentificate: %v", errForge)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
-		cookie := httputils.CreateAuthorizationCookie(token, maxAgeAuth)
-		headerSetCookie(response, cookie)
-		http.Redirect(response, request, "/", http.StatusSeeOther)
+		nextURI := getNextURI(response, request)
+		http.Redirect(response, request, nextURI, http.StatusSeeOther)
 	}
 }
