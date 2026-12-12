@@ -4,8 +4,6 @@ import (
 	"bytes"
 	"html/template"
 	"hvi_server/httputils"
-	"hvi_server/middleware"
-	"hvi_server/models"
 	"hvi_server/services"
 	"hvi_server/utils/logger"
 	"net/http"
@@ -31,10 +29,9 @@ func createPersonController(tmplDirPath string, personService services.Person) P
 func (pc Person) GetPage() func(response http.ResponseWriter, request *http.Request) {
 	tmplLoginPath := filepath.Join(pc.tmplDirPath, "person.html")
 	return func(response http.ResponseWriter, request *http.Request) {
-		personFromToken, ok := request.Context().Value(middleware.Person).(*models.Person)
-		if !ok || personFromToken == nil {
-			flashCookie := httputils.CreateFlashCookie(httputils.LinkBeforeAskLogin, "/person")
-			headerSetCookie(response, flashCookie)
+		personFromToken := getPersonFromToken(request)
+		if personFromToken == nil {
+			rememberURI(response, "/person")
 			http.Redirect(response, request, "/login", http.StatusSeeOther)
 			return
 		}
