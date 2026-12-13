@@ -36,7 +36,7 @@ func (pc Person) GetPage() func(response http.ResponseWriter, request *http.Requ
 			return
 		}
 		personModel, err := pc.personService.GetPersonByID(personFromToken.ID)
-		if err != nil {
+		if err != nil || personModel == nil {
 			logger.Error("%v", err)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
 			return

@@ -8,16 +8,20 @@ import (
 	"hvi_server/security"
 )
 
-type Auth struct {
+type Auth interface {
+	Authenticate(email string, password *security.SecureString) (*models.Person, error)
+}
+
+type authService struct {
 	instances db.Instances
 }
 
-func createAuthService(instances db.Instances) Auth {
-	return Auth{
+func createAuthService(instances db.Instances) authService {
+	return authService{
 		instances: instances,
 	}
 }
-func (auth *Auth) Authenticate(email string, password *security.SecureString) (*models.Person, error) {
+func (auth authService) Authenticate(email string, password *security.SecureString) (*models.Person, error) {
 	rows, err := auth.instances.QuerySQLAsExternal("SELECT id, name, role FROM person WHERE email = $1 AND password = $2", email, password.GetContent())
 	password.Destroy()
 	if err != nil {
