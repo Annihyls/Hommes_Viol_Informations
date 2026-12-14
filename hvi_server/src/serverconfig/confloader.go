@@ -42,7 +42,7 @@ func strToKey(str string) (Key, error) {
 	case string(StaticDirPath):
 		key = StaticDirPath
 	default:
-		err = fmt.Errorf("unable to convert %v to a Key", str)
+		err = fmt.Errorf("unable to convert %q to a Key", str)
 	}
 	return key, err
 }

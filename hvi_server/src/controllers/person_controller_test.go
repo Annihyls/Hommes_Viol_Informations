@@ -1,38 +1,51 @@
 package controllers
 
 import (
+	"context"
 	"hvi_server/httputils"
+	"hvi_server/middleware"
 	"hvi_server/models"
+	"hvi_server/services"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"testing/fstest"
 	"uuid"
 )
 
-type servicePerson struct {
+type mockServicesPerson struct {
 	personModel        models.Person
 	errorGetPersonByID error
 }
 
-func (sp servicePerson) GetPersonByID(id uuid.UUID) (*models.Person, error) {
+func (sp mockServicesPerson) GetPersonByID(id uuid.UUID) (*models.Person, error) {
 	return &sp.personModel, sp.errorGetPersonByID
 }
 
-func httpRecord(pc Person, authCookie *http.Cookie) *httptest.ResponseRecorder {
+var TMPLFS = fstest.MapFS{
+	"person.html": {
+		Data: []byte(`<html><body>{{ .Name }}</body></html>`),
+	},
+}
+var TMPLNOFS = fstest.MapFS{}
+
+func httpRecord(pc Person, personContext *models.Person) *httptest.ResponseRecorder {
 	request := httptest.NewRequest(http.MethodGet, "/person", nil)
-	if authCookie != nil {
-		request.AddCookie(authCookie)
-	}
 	response := httptest.NewRecorder()
 	handler := http.HandlerFunc(pc.GetPage())
+	if personContext != nil {
+		ctx := context.WithValue(request.Context(), middleware.Person, personContext)
+		handler.ServeHTTP(response, request.WithContext(ctx))
+		return response
+	}
 	handler.ServeHTTP(response, request)
 	return response
 }
 
 func TestGetPage(t *testing.T) {
 	t.Run("must redirect and set remember cookie", func(t *testing.T) {
-		ps := servicePerson{}
-		pc := createPersonController("", ps)
+		ps := mockServicesPerson{}
+		pc := createPersonController(TMPLFS, ps)
 
 		response := httpRecord(pc, nil)
 		result := response.Result()
@@ -59,6 +72,57 @@ func TestGetPage(t *testing.T) {
 		if rememberURICookie.Value != "/person" {
 			t.Errorf("expected expected url: {/person}, have url:{%s}",
 				rememberURICookie.Value)
+		}
+	})
+	t.Run("must get an error if person does not exists in database", func(t *testing.T) {
+		pm := models.Person{
+			Name:  "titi",
+			Email: "toto",
+			ID:    uuid.New(),
+		}
+		ps := mockServicesPerson{personModel: pm, errorGetPersonByID: &services.ErrDatasNotFound{}}
+		pc := createPersonController(TMPLFS, ps)
+
+		response := httpRecord(pc, &pm)
+		result := response.Result()
+		defer result.Body.Close()
+		if result.StatusCode != http.StatusInternalServerError {
+			t.Errorf("expected status %d, got %d",
+				http.StatusInternalServerError, result.StatusCode)
+		}
+	})
+	t.Run("must get an error if fail to read filesystem", func(t *testing.T) {
+		pm := models.Person{
+			Name:  "titi",
+			Email: "toto",
+			ID:    uuid.New(),
+		}
+		ps := mockServicesPerson{personModel: pm}
+		pc := createPersonController(TMPLNOFS, ps)
+
+		response := httpRecord(pc, &pm)
+		result := response.Result()
+		defer result.Body.Close()
+		if result.StatusCode != http.StatusInternalServerError {
+			t.Errorf("expected status %d, got %d",
+				http.StatusInternalServerError, result.StatusCode)
+		}
+	})
+	t.Run("must work fine", func(t *testing.T) {
+		pm := models.Person{
+			Name:  "titi",
+			Email: "toto",
+			ID:    uuid.New(),
+		}
+		ps := mockServicesPerson{personModel: pm}
+		pc := createPersonController(TMPLFS, ps)
+
+		response := httpRecord(pc, &pm)
+		result := response.Result()
+		defer result.Body.Close()
+		if result.StatusCode != http.StatusOK {
+			t.Errorf("expected status %d, got %d",
+				http.StatusOK, result.StatusCode)
 		}
 	})
 }

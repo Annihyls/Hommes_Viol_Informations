@@ -1,8 +1,6 @@
 package services
 
 import (
-	"database/sql"
-	"errors"
 	db "hvi_server/database"
 	"hvi_server/models"
 	"hvi_server/security"
@@ -30,13 +28,9 @@ func (auth authService) Authenticate(email string, password *security.SecureStri
 	defer rows.Close()
 
 	if !rows.Next() {
-		errRows := rows.Err()
-		if errors.Is(errRows, sql.ErrNoRows) {
-			return nil, &ErrDatasNotFound{
-				field: "tuple email and password",
-			}
+		return nil, &ErrDatasNotFound{
+			field: "tuple email and password",
 		}
-		return nil, errRows
 	}
 
 	var person models.Person

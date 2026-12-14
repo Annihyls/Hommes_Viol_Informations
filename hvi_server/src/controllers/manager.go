@@ -3,6 +3,7 @@ package controllers
 import (
 	config "hvi_server/serverconfig"
 	"hvi_server/services"
+	"os"
 	"path/filepath"
 )
 
@@ -17,10 +18,11 @@ func CreateControllerManager(sm services.Manager, confMap config.ConfMappable) M
 	tmplDirPath := confMap.Get(config.TemplateDirPath)
 	layoutPath := filepath.Join(tmplDirPath, "layout.html")
 	staticDirPath := confMap.Get(config.StaticDirPath)
+	tmplFS := os.DirFS(tmplDirPath)
 	return Manager{
 		homeController:   createHomeController(layoutPath, tmplDirPath),
 		authController:   createAuthController(layoutPath, tmplDirPath, sm.GetAuthService()),
-		personController: createPersonController(tmplDirPath, sm.GetPersonService()),
+		personController: createPersonController(tmplFS, sm.GetPersonService()),
 		staticController: createStaticController(staticDirPath),
 	}
 }

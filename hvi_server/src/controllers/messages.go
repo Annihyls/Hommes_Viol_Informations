@@ -12,7 +12,7 @@ const internalErrMsg = "Une erreur s'est produite coté serveur. Veuillez quitte
 func getPersonFromToken(request *http.Request) *models.Person {
 	personFromToken, ok := request.Context().Value(middleware.Person).(*models.Person)
 	if !ok {
-		personFromToken = nil
+		return nil
 	}
 	return personFromToken
 }

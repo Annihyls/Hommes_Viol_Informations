@@ -6,18 +6,18 @@ import (
 	"hvi_server/httputils"
 	"hvi_server/services"
 	"hvi_server/utils/logger"
+	"io/fs"
 	"net/http"
-	"path/filepath"
 )
 
 type Person struct {
-	tmplDirPath   string
+	tmplFS        fs.FS
 	personService services.Person
 }
 
-func createPersonController(tmplDirPath string, personService services.Person) Person {
+func createPersonController(tmplFS fs.FS, personService services.Person) Person {
 	return Person{
-		tmplDirPath:   tmplDirPath,
+		tmplFS:        tmplFS,
 		personService: personService,
 	}
 }
@@ -27,7 +27,6 @@ func createPersonController(tmplDirPath string, personService services.Person) P
 */
 
 func (pc Person) GetPage() func(response http.ResponseWriter, request *http.Request) {
-	tmplLoginPath := filepath.Join(pc.tmplDirPath, "person.html")
 	return func(response http.ResponseWriter, request *http.Request) {
 		personFromToken := getPersonFromToken(request)
 		if personFromToken == nil {
@@ -41,7 +40,12 @@ func (pc Person) GetPage() func(response http.ResponseWriter, request *http.Requ
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
-		tmpl := template.Must(template.ParseFiles(tmplLoginPath))
+		tmpl, errParse := template.ParseFS(pc.tmplFS, "person.html")
+		if errParse != nil {
+			logger.Error("%v", errParse)
+			http.Error(response, internalErrMsg, http.StatusInternalServerError)
+			return
+		}
 		var buf bytes.Buffer
 		errTmplExec := tmpl.Execute(&buf, personModel)
 		if errTmplExec != nil {
