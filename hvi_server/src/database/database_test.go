@@ -8,33 +8,6 @@ import (
 var mockIterator int = 0
 
 func TestCreateInstances(t *testing.T) {
-	t.Run("must fail if one or more parameter is nil", func(t *testing.T) {
-		_, err := CreateInstances(nil, nil, nil)
-		if err == nil {
-			t.Error("must fail")
-		}
-		mcm := mockConfMap{}
-		_, err = CreateInstances(mcm, nil, nil)
-		if err == nil {
-			t.Error("must fail")
-		}
-		ev := mockVarMap{}
-		_, err = CreateInstances(mcm, ev, nil)
-		if err == nil {
-			t.Error("must fail")
-		}
-		factory := func(config DBConfig) Instanciable {
-			return &mockDBInstance{
-				OpenConnectionErr:  nil,
-				CloseConnectionErr: nil,
-			}
-		}
-		_, err = CreateInstances(nil, ev, factory)
-		if err == nil {
-			t.Error("must fail")
-		}
-
-	})
 	t.Run("must fail if dbInstance fail to open", func(t *testing.T) {
 		mcm := mockConfMap{}
 		ev := mockVarMap{}

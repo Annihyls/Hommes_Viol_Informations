@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"hvi_server/assert"
 	env "hvi_server/environnement"
 	"hvi_server/security"
 	config "hvi_server/serverconfig"
@@ -74,18 +75,15 @@ func CreateInstances(
 	envVariables env.VarMappable,
 	dbInstanceFactory func(DBConfig) Instanciable,
 ) (Instances, error) {
+
+	assert.That(serverconf != nil, "server configuration is nil")
+	assert.That(envVariables != nil, "environnement variables is nil")
+	assert.That(dbInstanceFactory != nil, "dbFactory is nil")
+
 	instances := Instances{
 		dbInstanceFactory: dbInstanceFactory,
 	}
-	if serverconf == nil {
-		return instances, fmt.Errorf("server configuration is nil")
-	}
-	if envVariables == nil {
-		return instances, fmt.Errorf("environnement variables is nil")
-	}
-	if dbInstanceFactory == nil {
-		return instances, fmt.Errorf("dbFactory is nil")
-	}
+
 	for i := range instances.entries {
 		userType := UserType(i)
 		dbConfig := createDBConfig(serverconf, envVariables, userType)

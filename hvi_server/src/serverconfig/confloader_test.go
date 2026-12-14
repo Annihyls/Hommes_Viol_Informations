@@ -7,22 +7,6 @@ import (
 )
 
 func TestLoad(t *testing.T) {
-	t.Run("must fail if one or more parameter is nil", func(t *testing.T) {
-		_, err := Load(nil, nil)
-		if err == nil {
-			t.Error("must fail")
-		}
-		m := &mockConfFile{}
-		_, err = Load(m, nil)
-		if err == nil {
-			t.Error("must fail")
-		}
-		ev := mockVarMap{}
-		_, err = Load(nil, ev)
-		if err == nil {
-			t.Error("must fail")
-		}
-	})
 	t.Run("must fail when open file failed", func(t *testing.T) {
 		m := &mockConfFile{
 			OpenErr: errors.New("cannot open file"),

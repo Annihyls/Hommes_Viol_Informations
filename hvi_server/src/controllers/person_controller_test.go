@@ -22,12 +22,35 @@ func (sp mockServicesPerson) GetPersonByID(id uuid.UUID) (*models.Person, error)
 	return &sp.personModel, sp.errorGetPersonByID
 }
 
-var TMPLFS = fstest.MapFS{
-	"person.html": {
-		Data: []byte(`<html><body>{{ .Name }}</body></html>`),
-	},
+type TMPLMode int
+
+const (
+	Normal TMPLMode = iota
+	WithUnknownField
+	WithNoTemplateFile
+)
+
+func getTMPLFS(mode TMPLMode) fstest.MapFS {
+	var tmplFS fstest.MapFS = nil
+	switch mode {
+	case Normal:
+		tmplFS = fstest.MapFS{
+			"person.html": {
+				Data: []byte(`<html><body>{{ .Name }}</body></html>`),
+			},
+		}
+	case WithUnknownField:
+		tmplFS = fstest.MapFS{
+			"person.html": {
+				Data: []byte(`<html><body>{{ .KAPO }}</body></html>`),
+			},
+		}
+	default:
+		tmplFS = fstest.MapFS{}
+
+	}
+	return tmplFS
 }
-var TMPLNOFS = fstest.MapFS{}
 
 func httpRecord(pc Person, personContext *models.Person) *httptest.ResponseRecorder {
 	request := httptest.NewRequest(http.MethodGet, "/person", nil)
@@ -45,7 +68,7 @@ func httpRecord(pc Person, personContext *models.Person) *httptest.ResponseRecor
 func TestGetPage(t *testing.T) {
 	t.Run("must redirect and set remember cookie", func(t *testing.T) {
 		ps := mockServicesPerson{}
-		pc := createPersonController(TMPLFS, ps)
+		pc := createPersonController(getTMPLFS(Normal), ps)
 
 		response := httpRecord(pc, nil)
 		result := response.Result()
@@ -81,7 +104,7 @@ func TestGetPage(t *testing.T) {
 			ID:    uuid.New(),
 		}
 		ps := mockServicesPerson{personModel: pm, errorGetPersonByID: &services.ErrDatasNotFound{}}
-		pc := createPersonController(TMPLFS, ps)
+		pc := createPersonController(getTMPLFS(Normal), ps)
 
 		response := httpRecord(pc, &pm)
 		result := response.Result()
@@ -98,7 +121,24 @@ func TestGetPage(t *testing.T) {
 			ID:    uuid.New(),
 		}
 		ps := mockServicesPerson{personModel: pm}
-		pc := createPersonController(TMPLNOFS, ps)
+		pc := createPersonController(getTMPLFS(WithNoTemplateFile), ps)
+
+		response := httpRecord(pc, &pm)
+		result := response.Result()
+		defer result.Body.Close()
+		if result.StatusCode != http.StatusInternalServerError {
+			t.Errorf("expected status %d, got %d",
+				http.StatusInternalServerError, result.StatusCode)
+		}
+	})
+	t.Run("must fail to execute if template contains unknown field", func(t *testing.T) {
+		pm := models.Person{
+			Name:  "titi",
+			Email: "toto",
+			ID:    uuid.New(),
+		}
+		ps := mockServicesPerson{personModel: pm}
+		pc := createPersonController(getTMPLFS(WithUnknownField), ps)
 
 		response := httpRecord(pc, &pm)
 		result := response.Result()
@@ -115,7 +155,7 @@ func TestGetPage(t *testing.T) {
 			ID:    uuid.New(),
 		}
 		ps := mockServicesPerson{personModel: pm}
-		pc := createPersonController(TMPLFS, ps)
+		pc := createPersonController(getTMPLFS(Normal), ps)
 
 		response := httpRecord(pc, &pm)
 		result := response.Result()

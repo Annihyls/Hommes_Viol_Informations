@@ -3,6 +3,7 @@ package controllers
 import (
 	"bytes"
 	"html/template"
+	"hvi_server/assert"
 	"hvi_server/httputils"
 	"hvi_server/services"
 	"hvi_server/utils/logger"
@@ -16,6 +17,7 @@ type Person struct {
 }
 
 func createPersonController(tmplFS fs.FS, personService services.Person) Person {
+	assert.That(tmplFS != nil, "tmplFS must never be nil")
 	return Person{
 		tmplFS:        tmplFS,
 		personService: personService,

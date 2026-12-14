@@ -10,11 +10,14 @@ if [ "$1" = "test" ]; then
     unset HVI_SERVER_CONF
     unset SECRETE_KEY_SHA512
     mkdir -p ../coverage-report
-    go test -v -coverprofile=../coverage-report/coverage.out ./...
+    go test -tags debug -v -coverprofile=../coverage-report/coverage.out ./...
     go tool cover -html=../coverage-report/coverage.out \
        -o ../coverage-report/coverage.html
-else
+elif [ "$1" = "debug" ]; then
         . ../../.env
+        go run -tags debug main.go
+else
+	 . ../../.env
         go run main.go
 fi
 cd ../
