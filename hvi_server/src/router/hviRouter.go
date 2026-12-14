@@ -23,7 +23,7 @@ func CreateHVIRouter(cm controllers.Manager, tokenGenerator security.TokenGenera
 	hviRouter.Get("/login", cm.GetAuthController().GetLoginPage())
 	hviRouter.Post("/login", cm.GetAuthController().Authenticate(tokenGenerator))
 	hviRouter.Post(("/logout"), cm.GetAuthController().Logout())
-	hviRouter.Get("/person", cm.GetPersonController().GetPage())
+	hviRouter.Get("/person", cm.GetPersonController().GetProfilePage())
 
 	/*
 	   ---------------- Only for tests -------------------------

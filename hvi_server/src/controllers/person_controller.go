@@ -24,11 +24,7 @@ func createPersonController(tmplFS fs.FS, personService services.Person) Person 
 	}
 }
 
-/*
-   HACK: only to test getPerson
-*/
-
-func (pc Person) GetPage() func(response http.ResponseWriter, request *http.Request) {
+func (pc Person) GetProfilePage() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
 		personFromToken := getPersonFromToken(request)
 		if personFromToken == nil {

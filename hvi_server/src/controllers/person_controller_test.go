@@ -52,10 +52,13 @@ func getTMPLFS(mode TMPLMode) fstest.MapFS {
 	return tmplFS
 }
 
-func httpRecord(pc Person, personContext *models.Person) *httptest.ResponseRecorder {
+func httpRecord(pc Person, personContext *models.Person, haveEtag bool) *httptest.ResponseRecorder {
 	request := httptest.NewRequest(http.MethodGet, "/person", nil)
+	if haveEtag {
+		request.Header.Set("If-None-Match", "\"13357834147385232775\"")
+	}
 	response := httptest.NewRecorder()
-	handler := http.HandlerFunc(pc.GetPage())
+	handler := http.HandlerFunc(pc.GetProfilePage())
 	if personContext != nil {
 		ctx := context.WithValue(request.Context(), middleware.Person, personContext)
 		handler.ServeHTTP(response, request.WithContext(ctx))
@@ -65,12 +68,12 @@ func httpRecord(pc Person, personContext *models.Person) *httptest.ResponseRecor
 	return response
 }
 
-func TestGetPage(t *testing.T) {
-	t.Run("must redirect and set remember cookie", func(t *testing.T) {
+func TestGetProfilePage(t *testing.T) {
+	t.Run("must redirect and set remember cookie if not authentified", func(t *testing.T) {
 		ps := mockServicesPerson{}
 		pc := createPersonController(getTMPLFS(Normal), ps)
 
-		response := httpRecord(pc, nil)
+		response := httpRecord(pc, nil, false)
 		result := response.Result()
 		defer result.Body.Close()
 		if result.StatusCode != http.StatusSeeOther {
@@ -106,7 +109,7 @@ func TestGetPage(t *testing.T) {
 		ps := mockServicesPerson{personModel: pm, errorGetPersonByID: &services.ErrDatasNotFound{}}
 		pc := createPersonController(getTMPLFS(Normal), ps)
 
-		response := httpRecord(pc, &pm)
+		response := httpRecord(pc, &pm, false)
 		result := response.Result()
 		defer result.Body.Close()
 		if result.StatusCode != http.StatusInternalServerError {
@@ -123,7 +126,7 @@ func TestGetPage(t *testing.T) {
 		ps := mockServicesPerson{personModel: pm}
 		pc := createPersonController(getTMPLFS(WithNoTemplateFile), ps)
 
-		response := httpRecord(pc, &pm)
+		response := httpRecord(pc, &pm, false)
 		result := response.Result()
 		defer result.Body.Close()
 		if result.StatusCode != http.StatusInternalServerError {
@@ -140,12 +143,29 @@ func TestGetPage(t *testing.T) {
 		ps := mockServicesPerson{personModel: pm}
 		pc := createPersonController(getTMPLFS(WithUnknownField), ps)
 
-		response := httpRecord(pc, &pm)
+		response := httpRecord(pc, &pm, false)
 		result := response.Result()
 		defer result.Body.Close()
 		if result.StatusCode != http.StatusInternalServerError {
 			t.Errorf("expected status %d, got %d",
 				http.StatusInternalServerError, result.StatusCode)
+		}
+	})
+	t.Run("must return seeother if correct etag defined", func(t *testing.T) {
+		pm := models.Person{
+			Name:  "titi",
+			Email: "toto",
+			ID:    uuid.New(),
+		}
+		ps := mockServicesPerson{personModel: pm}
+		pc := createPersonController(getTMPLFS(Normal), ps)
+
+		response := httpRecord(pc, &pm, true)
+		result := response.Result()
+		defer result.Body.Close()
+		if result.StatusCode != http.StatusNotModified {
+			t.Errorf("expected status %d, got %d",
+				http.StatusNotModified, result.StatusCode)
 		}
 	})
 	t.Run("must work fine", func(t *testing.T) {
@@ -157,7 +177,7 @@ func TestGetPage(t *testing.T) {
 		ps := mockServicesPerson{personModel: pm}
 		pc := createPersonController(getTMPLFS(Normal), ps)
 
-		response := httpRecord(pc, &pm)
+		response := httpRecord(pc, &pm, false)
 		result := response.Result()
 		defer result.Body.Close()
 		if result.StatusCode != http.StatusOK {
