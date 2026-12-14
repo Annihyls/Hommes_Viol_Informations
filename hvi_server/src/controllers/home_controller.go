@@ -7,13 +7,15 @@ import (
 	"hvi_server/middleware"
 	"hvi_server/models"
 	"hvi_server/utils/logger"
+	"io/fs"
 	"net/http"
 	"path/filepath"
 )
 
 type Home struct {
-	layoutPath      string
-	mainContentPath string
+	tmplFS              fs.FS
+	layoutPath          string
+	homePageContentPath string
 }
 
 type PersonDisplay struct {
@@ -21,10 +23,12 @@ type PersonDisplay struct {
 	Name  string
 }
 
-func createHomeController(layoutPath string, tmplDirPath string) Home {
+func createHomeController(tmplDirFS fs.FS, layoutPath string) Home {
+
 	return Home{
-		layoutPath:      layoutPath,
-		mainContentPath: filepath.Join(tmplDirPath, "home", "home.html"),
+		tmplFS:              tmplDirFS,
+		layoutPath:          layoutPath,
+		homePageContentPath: filepath.Join("home", "home.html"),
 	}
 }
 
@@ -36,7 +40,7 @@ func (hc Home) GetPage() func(response http.ResponseWriter, request *http.Reques
 			pd.Print = true
 			pd.Name = person.Name
 		}
-		tmpl, errParse := template.ParseFiles(hc.layoutPath, hc.mainContentPath)
+		tmpl, errParse := template.ParseFS(hc.tmplFS, hc.layoutPath, hc.homePageContentPath)
 		if errParse != nil {
 			logger.Error("on get home page: %v", errParse)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)

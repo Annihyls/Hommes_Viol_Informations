@@ -5,25 +5,26 @@ import (
 	"html/template"
 	"hvi_server/httputils"
 	"hvi_server/utils/logger"
+	"io/fs"
 	"net/http"
-	"os"
 	"path/filepath"
 )
 
 type Static struct {
-	staticDirPath string
+	staticFS   fs.FS
+	err404Page string
 }
 
-func createStaticController(staticDirPath string) Static {
+func createStaticController(staticFS fs.FS) Static {
 	return Static{
-		staticDirPath: staticDirPath,
+		staticFS:   staticFS,
+		err404Page: filepath.Join("html", "404.html"),
 	}
 }
 
 func (sc Static) GetCSSFile() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
-		cssFilePath := filepath.Join(sc.staticDirPath, filepath.Clean(request.URL.Path))
-		datas, err := os.ReadFile(cssFilePath)
+		datas, err := fs.ReadFile(sc.staticFS, filepath.Clean(request.URL.Path))
 		if err != nil {
 			response.WriteHeader(http.StatusNotFound)
 			return
@@ -44,8 +45,7 @@ func (sc Static) GetCSSFile() func(response http.ResponseWriter, request *http.R
 
 func (sc Static) GetFavicon() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
-		iconFilePath := filepath.Join(sc.staticDirPath, "favicon.png")
-		datas, err := os.ReadFile(iconFilePath)
+		datas, err := fs.ReadFile(sc.staticFS, "favicon.png")
 		if err != nil {
 			response.WriteHeader(http.StatusNotFound)
 			return
@@ -61,10 +61,9 @@ func (sc Static) GetFavicon() func(response http.ResponseWriter, request *http.R
 }
 
 func (sc Static) Get404Page() func(response http.ResponseWriter, request *http.Request) {
-	page404Path := filepath.Join(sc.staticDirPath, "html", "404.html")
-	tmpl, err := template.ParseFiles(page404Path)
+	tmpl, err := template.ParseFS(sc.staticFS, sc.err404Page)
 	if err != nil {
-		logger.Fatal("fail to parse [%s], is the file exists ? %v", page404Path, err)
+		logger.Fatal("%v", err)
 	}
 	return func(response http.ResponseWriter, r *http.Request) {
 		var buf bytes.Buffer

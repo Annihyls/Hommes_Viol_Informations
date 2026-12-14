@@ -4,7 +4,6 @@ import (
 	config "hvi_server/serverconfig"
 	"hvi_server/services"
 	"os"
-	"path/filepath"
 )
 
 type Manager struct {
@@ -15,15 +14,14 @@ type Manager struct {
 }
 
 func CreateControllerManager(sm services.Manager, confMap config.ConfMappable) Manager {
-	tmplDirPath := confMap.Get(config.TemplateDirPath)
-	layoutPath := filepath.Join(tmplDirPath, "layout.html")
-	staticDirPath := confMap.Get(config.StaticDirPath)
-	tmplFS := os.DirFS(tmplDirPath)
+	tmplFS := os.DirFS(confMap.Get(config.TemplateDirPath))
+	staticFS := os.DirFS(confMap.Get(config.StaticDirPath))
+	layoutPath := "layout.html"
 	return Manager{
-		homeController:   createHomeController(layoutPath, tmplDirPath),
-		authController:   createAuthController(layoutPath, tmplDirPath, sm.GetAuthService()),
+		homeController:   createHomeController(tmplFS, layoutPath),
+		authController:   createAuthController(tmplFS, layoutPath, sm.GetAuthService()),
 		personController: createPersonController(tmplFS, sm.GetPersonService()),
-		staticController: createStaticController(staticDirPath),
+		staticController: createStaticController(staticFS),
 	}
 }
 

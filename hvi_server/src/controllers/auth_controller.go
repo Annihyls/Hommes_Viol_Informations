@@ -9,6 +9,7 @@ import (
 	"hvi_server/security"
 	"hvi_server/services"
 	"hvi_server/utils/logger"
+	"io/fs"
 	"net/http"
 	"net/url"
 	"path/filepath"
@@ -18,22 +19,24 @@ import (
 const maxAgeAuth int = 24 * 60 * 60
 
 type Auth struct {
-	layoutPath      string
-	mainContentPath string
-	authService     services.Auth
+	tmplFS        fs.FS
+	layoutPath    string
+	loginPagePath string
+	authService   services.Auth
 }
 
-func createAuthController(layoutPath string, tmplDirPath string, authService services.Auth) Auth {
+func createAuthController(tmplFS fs.FS, layoutPath string, authService services.Auth) Auth {
 	return Auth{
-		layoutPath:      layoutPath,
-		mainContentPath: filepath.Join(tmplDirPath, "login", "login.html"),
-		authService:     authService,
+		tmplFS:        tmplFS,
+		layoutPath:    layoutPath,
+		loginPagePath: filepath.Join("login", "login.html"),
+		authService:   authService,
 	}
 }
 
 func (ac Auth) GetLoginPage() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
-		tmpl, errParse := template.ParseFiles(ac.layoutPath, ac.mainContentPath)
+		tmpl, errParse := template.ParseFS(ac.tmplFS, ac.layoutPath, ac.loginPagePath)
 		if errParse != nil {
 			logger.Error("on get login page: %v", errParse)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
