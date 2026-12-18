@@ -1,22 +1,8 @@
-<!doctype html>
+{{define "title"}}Login{{end}}
 
-<html lang="fr">
-  
-  <head>
+{{define "main-content"}}
     
-    <meta charset="utf-8">
-
-    <link href="/favicon.png" rel="icon" type="image/png">
-    
-    <link href="/css/bw.css" rel="stylesheet" type="text/css"/>
-    
-    <title>Login</title>
-    
-  </head>
-  
-  <body>
-    
-    <h1>Login</h1>
+    <h1>Se connecter</h1>
     
     <form action="/login" method="post">
       
@@ -49,7 +35,7 @@
       <button type="submit">Se connecter</button>
       
     </form>
-    
-  </body>
-  
-</html>
+    {{if .AuthFailed}}
+    <p>Email ou Mot de passe incorrect</p>
+    {{end}}
+{{end}}

@@ -10,16 +10,17 @@
 First you need to create a .env file that contains this variables :
 ```
 # ----- Database user definition ------#
-USER_POSTGRES_LOGIN=""
-USER_POSTGRES_PASSWORD=""
+export USER_POSTGRES_LOGIN=""
+export USER_POSTGRES_PASSWORD=""
 
-USER_INTERNAL_LOGIN=""
-USER_INTERNAL_PASSWORD=""
-
-USER_EXTERNAL_LOGIN=""
-USER_EXTERNAL_PASSWORD=""
-
-HVI_SERVER_CONF=""
+export USER_INTERNAL_LOGIN=""
+export USER_INTERNAL_PASSWORD=""
+ 
+export USER_EXTERNAL_LOGIN=""
+export USER_EXTERNAL_PASSWORD=""
+ 
+export HVI_SERVER_CONF=""
+export SECRETE_KEY_SHA512=""
 # ------------------------------------#
 ```
 You replace "" by your wanted configuration.

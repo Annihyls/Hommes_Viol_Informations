@@ -7,46 +7,12 @@ import (
 )
 
 func TestLoad(t *testing.T) {
-	t.Run("must fail if one or more parameter is nil", func(t *testing.T) {
-		_, err := Load(nil, nil, nil)
-		if err == nil {
-			t.Error("must fail")
-		}
-		m := &mockConfFile{}
-		_, err = Load(m, nil, nil)
-		if err == nil {
-			t.Error("must fail")
-		}
-		ev := mockVarMap{}
-		_, err = Load(nil, ev, nil)
-		if err == nil {
-			t.Error("must fail")
-		}
-		_, err = Load(m, ev, nil)
-		if err == nil {
-			t.Error("must fail")
-		}
-		lgr := mockHVILogger{}
-		_, err = Load(nil, nil, lgr)
-		if err == nil {
-			t.Error("must fail")
-		}
-		_, err = Load(nil, ev, lgr)
-		if err == nil {
-			t.Error("must fail")
-		}
-		_, err = Load(m, nil, lgr)
-		if err == nil {
-			t.Error("must fail")
-		}
-	})
 	t.Run("must fail when open file failed", func(t *testing.T) {
 		m := &mockConfFile{
 			OpenErr: errors.New("cannot open file"),
 		}
 		ev := mockVarMap{}
-		lgr := mockHVILogger{}
-		_, err := Load(m, ev, lgr)
+		_, err := Load(m, ev)
 		if err == nil {
 			t.Error("must fail")
 		}
@@ -59,8 +25,7 @@ func TestLoad(t *testing.T) {
 			ReadLineErr:       errors.New("cannot close file"),
 		}
 		ev := mockVarMap{}
-		lgr := mockHVILogger{}
-		_, err := Load(m, ev, lgr)
+		_, err := Load(m, ev)
 		if err == nil {
 			t.Error("must fail")
 		}
@@ -72,8 +37,7 @@ func TestLoad(t *testing.T) {
 			ReadLineStr:       []string{"toto tata"},
 		}
 		ev := mockVarMap{}
-		lgr := mockHVILogger{}
-		_, err := Load(m, ev, lgr)
+		_, err := Load(m, ev)
 		if err == nil {
 			t.Error("must fail")
 		}
@@ -95,8 +59,7 @@ func TestLoad(t *testing.T) {
 				env.HVIServerConfiguration: "toto",
 			},
 		}
-		lgr := mockHVILogger{}
-		_, err := Load(m, ev, lgr)
+		_, err := Load(m, ev)
 		if err != nil {
 			t.Error("must succeed")
 		}
@@ -136,8 +99,7 @@ func TestConfigGet(t *testing.T) {
 			env.HVIServerConfiguration: "toto",
 		},
 	}
-	lgr := mockHVILogger{}
-	config, err := Load(m, ev, lgr)
+	config, err := Load(m, ev)
 	if err != nil {
 		t.Error("must succeed")
 	}

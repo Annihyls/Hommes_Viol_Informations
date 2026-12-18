@@ -13,6 +13,7 @@ func getMockEnv(includingExternalPassword bool) map[string]string {
 	if includingExternalPassword {
 		mockEnv[string(UserExternalPassword)] = "t_pswd3"
 	}
+	mockEnv[string(SecreteKeySHA512)] = "t_sksha512"
 	return mockEnv
 }
 

@@ -18,10 +18,12 @@ func CreateHVIRouter(cm controllers.Manager, tokenGenerator security.TokenGenera
 		mux:            http.NewServeMux(),
 		tokenGenerator: tokenGenerator,
 	}
-	hviRouter.Get("/", cm.GetHomeController().GetPage())
-	hviRouter.Get("/login", cm.GetLoginController().GetPage())
-	hviRouter.Post("/login", cm.GetLoginController().Authenticate(tokenGenerator))
-	hviRouter.Get("/person", cm.GetPersonController().GetPage())
+	hviRouter.Get("/{$}", cm.GetHomeController().GetPage())
+	hviRouter.Get("/", cm.GetStaticController().Get404Page())
+	hviRouter.Get("/login", cm.GetAuthController().GetLoginPage())
+	hviRouter.Post("/login", cm.GetAuthController().Authenticate(tokenGenerator))
+	hviRouter.Post(("/logout"), cm.GetAuthController().Logout())
+	hviRouter.Get("/person", cm.GetPersonController().GetProfilePage())
 
 	/*
 	   ---------------- Only for tests -------------------------
@@ -46,35 +48,35 @@ func (router HVIRouter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	handler.ServeHTTP(w, r)
 }
 
-func (router HVIRouter) Get(uri string, handlerfunc func(w http.ResponseWriter, r *http.Request)) {
+func (router HVIRouter) Get(uri string, handlerfunc func(response http.ResponseWriter, request *http.Request)) {
 	var sb strings.Builder
 	sb.WriteString("GET ")
 	sb.WriteString(uri)
 	router.mux.HandleFunc(sb.String(), handlerfunc)
 }
 
-func (router HVIRouter) Post(uri string, handlerfunc func(w http.ResponseWriter, r *http.Request)) {
+func (router HVIRouter) Post(uri string, handlerfunc func(response http.ResponseWriter, request *http.Request)) {
 	var sb strings.Builder
 	sb.WriteString("POST ")
 	sb.WriteString(uri)
 	router.mux.HandleFunc(sb.String(), handlerfunc)
 }
 
-func (router HVIRouter) Put(uri string, handlerfunc func(w http.ResponseWriter, r *http.Request)) {
+func (router HVIRouter) Put(uri string, handlerfunc func(response http.ResponseWriter, request *http.Request)) {
 	var sb strings.Builder
 	sb.WriteString("PUT ")
 	sb.WriteString(uri)
 	router.mux.HandleFunc(sb.String(), handlerfunc)
 }
 
-func (router HVIRouter) Patch(uri string, handlerfunc func(w http.ResponseWriter, r *http.Request)) {
+func (router HVIRouter) Patch(uri string, handlerfunc func(response http.ResponseWriter, request *http.Request)) {
 	var sb strings.Builder
 	sb.WriteString("PATCH ")
 	sb.WriteString(uri)
 	router.mux.HandleFunc(sb.String(), handlerfunc)
 }
 
-func (router HVIRouter) Delete(uri string, handlerfunc func(w http.ResponseWriter, r *http.Request)) {
+func (router HVIRouter) Delete(uri string, handlerfunc func(response http.ResponseWriter, request *http.Request)) {
 	var sb strings.Builder
 	sb.WriteString("DELETE ")
 	sb.WriteString(uri)

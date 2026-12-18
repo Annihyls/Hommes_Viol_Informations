@@ -5,6 +5,7 @@ package config
 
 import (
 	"fmt"
+	"hvi_server/assert"
 	env "hvi_server/environnement"
 	"hvi_server/file"
 	"hvi_server/utils/logger"
@@ -42,22 +43,15 @@ func strToKey(str string) (Key, error) {
 	case string(StaticDirPath):
 		key = StaticDirPath
 	default:
-		err = fmt.Errorf("unable to convert %v to a Key", str)
+		err = fmt.Errorf("unable to convert %q to a Key", str)
 	}
 	return key, err
 }
 
-func Load(fileReader file.Reader, envVariables env.VarMappable, hviLog logger.Loggable) (ConfMap, error) {
+func Load(fileReader file.Reader, envVariables env.VarMappable) (ConfMap, error) {
 	var confMap ConfMap
-	if fileReader == nil {
-		return confMap, fmt.Errorf("fileReader must not be nil")
-	}
-	if envVariables == nil {
-		return confMap, fmt.Errorf("envVariables must not be nil")
-	}
-	if hviLog == nil {
-		return confMap, fmt.Errorf("hviLog must not be nil")
-	}
+	assert.That(fileReader != nil, "fileReader must not be nil")
+	assert.That(envVariables != nil, "envVariables must not be nil")
 	confPath := envVariables.Get(env.HVIServerConfiguration)
 	err := fileReader.Open(confPath)
 	if err != nil {
@@ -82,7 +76,7 @@ func Load(fileReader file.Reader, envVariables env.VarMappable, hviLog logger.Lo
 		}
 		key, err := strToKey(strings.TrimSpace(strKey))
 		if err != nil {
-			hviLog.Warning("unknown key: %v", err)
+			logger.Warning("unknown key: %v", err)
 		} else {
 			confMap.content[key] = strings.TrimSpace(strVal)
 		}
