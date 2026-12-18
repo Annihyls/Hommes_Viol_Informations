@@ -3,9 +3,8 @@ package controllers
 import (
 	"bytes"
 	"html/template"
+	"hvi_server/assert"
 	"hvi_server/httputils"
-	"hvi_server/middleware"
-	"hvi_server/models"
 	"hvi_server/utils/logger"
 	"io/fs"
 	"net/http"
@@ -23,10 +22,10 @@ type PersonDisplay struct {
 	Name  string
 }
 
-func createHomeController(tmplDirFS fs.FS, layoutPath string) Home {
-
+func createHomeController(tmplFS fs.FS, layoutPath string) Home {
+	assert.That(tmplFS != nil, "tmplFS must never be nil")
 	return Home{
-		tmplFS:              tmplDirFS,
+		tmplFS:              tmplFS,
 		layoutPath:          layoutPath,
 		homePageContentPath: filepath.Join("home", "home.html"),
 	}
@@ -35,10 +34,10 @@ func createHomeController(tmplDirFS fs.FS, layoutPath string) Home {
 func (hc Home) GetPage() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
 		var pd PersonDisplay
-		person, ok := request.Context().Value(middleware.Person).(*models.Person)
-		if ok && person != nil {
+		personFromToken := getPersonFromToken(request)
+		if personFromToken != nil {
 			pd.Print = true
-			pd.Name = person.Name
+			pd.Name = personFromToken.Name
 		}
 		tmpl, errParse := template.ParseFS(hc.tmplFS, hc.layoutPath, hc.homePageContentPath)
 		if errParse != nil {

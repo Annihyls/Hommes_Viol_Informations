@@ -180,9 +180,32 @@ func TestGetProfilePage(t *testing.T) {
 		response := httpRecord(pc, &pm, false)
 		result := response.Result()
 		defer result.Body.Close()
+
 		if result.StatusCode != http.StatusOK {
 			t.Errorf("expected status %d, got %d",
 				http.StatusOK, result.StatusCode)
 		}
+
+		contentType := result.Header.Get("Content-Type")
+		expectedContentType := "text/html; charset=utf-8"
+		if contentType != expectedContentType {
+			t.Errorf("expected content-type %q, got %q",
+				expectedContentType, contentType)
+		}
+
+		cacheControl := result.Header.Get("Cache-Control")
+		expectedCacheControl := "private, no-cache"
+		if cacheControl != expectedCacheControl {
+			t.Errorf("expected cache-control %q, got %q",
+				expectedCacheControl, cacheControl)
+		}
+
+		etag := result.Header.Get("ETag")
+		expectedEtag := "\"13357834147385232775\""
+		if etag != expectedEtag {
+			t.Errorf("expected ETag %q, got %q",
+				expectedEtag, etag)
+		}
+
 	})
 }

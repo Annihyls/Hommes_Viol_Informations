@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"net/http"
 	"path/filepath"
+	"strings"
 )
 
 type Static struct {
@@ -24,7 +25,9 @@ func createStaticController(staticFS fs.FS) Static {
 
 func (sc Static) GetCSSFile() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
-		datas, err := fs.ReadFile(sc.staticFS, filepath.Clean(request.URL.Path))
+		// fs.ReadFile need relative paths, so we suppress the "/" at start
+		filePath := strings.TrimPrefix(filepath.Clean(request.URL.Path), "/")
+		datas, err := fs.ReadFile(sc.staticFS, filePath)
 		if err != nil {
 			response.WriteHeader(http.StatusNotFound)
 			return
