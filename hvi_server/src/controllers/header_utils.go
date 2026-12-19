@@ -12,6 +12,7 @@ const (
 	HTML
 	StaticHTML
 	Favicon
+	Logo
 )
 
 func headerGetEtag(request *http.Request) string {
@@ -29,7 +30,7 @@ func headerDeleteCookie(response http.ResponseWriter, c *http.Cookie) {
 
 func headerWriteContentType(response http.ResponseWriter, rt ResourceType) {
 	switch rt {
-	case Favicon:
+	case Favicon, Logo:
 		response.Header().Set("Content-Type", "image/png")
 	case CSS:
 		response.Header().Set("Content-Type", "text/css; charset=utf-8")
@@ -45,6 +46,8 @@ func headerWriteCacheControl(response http.ResponseWriter, rt ResourceType) {
 	case Favicon:
 		// 7 days of max age, recommended for PNG favicons
 		response.Header().Set("Cache-Control", "public, max-age=604800, immutable")
+	case Logo:
+		response.Header().Set("Cache-Control", "public, max-age=86400, immutable")
 	default:
 		// 1 day of max age
 		response.Header().Set("Cache-Control", "public, max-age=86400, must-revalidate")

@@ -22,7 +22,7 @@ func CreateHVIRouter(cm controllers.Manager, tokenGenerator security.TokenGenera
 	hviRouter.Get("/", cm.GetStaticController().Get404Page())
 	hviRouter.Get("/login", cm.GetAuthController().GetLoginPage())
 	hviRouter.Post("/login", cm.GetAuthController().Authenticate(tokenGenerator))
-	hviRouter.Post(("/logout"), cm.GetAuthController().Logout())
+	hviRouter.Post("/logout", cm.GetAuthController().Logout())
 	hviRouter.Get("/person", cm.GetPersonController().GetProfilePage())
 
 	/*
@@ -36,7 +36,8 @@ func CreateHVIRouter(cm controllers.Manager, tokenGenerator security.TokenGenera
 	*/
 
 	hviRouter.Get("/css/", cm.GetStaticController().GetCSSFile())
-	hviRouter.Get("/favicon.png", cm.GetStaticController().GetFavicon())
+	hviRouter.Get("/favicon", cm.GetStaticController().GetFavicon())
+	hviRouter.Get("/logo/{color}", cm.GetStaticController().GetLogo())
 	return hviRouter
 }
 

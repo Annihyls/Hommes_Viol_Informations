@@ -10,25 +10,47 @@
     
     <meta name="description" content="Ce site est à la fois un forum pour les victimes et un outil permettant d'avoir des informations sur la réalité que vivent les hommes victimes de viols ou d'autres vices sexuels"/>
     
-    <link href="/favicon.png" rel="icon" type="image/png">
+    <link href="/favicon" rel="icon" type="image/png">
 
     <link href="/css/reset.css" rel="stylesheet" type="text/css">
-    
-    <link href="/css/bw.css" rel="stylesheet" type="text/css">
 
+    <link href="/css/base.css" rel="stylesheet" type="text/css">
+    
     <title>{{ template "title" .TitleData }} - Hommes Viol Informations</title>
         
   </head>
   
-  <body>
+  <body class="dark-theme">
     
+    <div class="top-header">
+      
+      <div class="link-button">
+	
+	<a class="button-36" href="https://www.google.com">Quitter rapidement</a>
+	
+      </div>
+      
+    </div>
+    
+    <div class="logo">
+      <a id="link-logo" href="/"></a>
+    </div>
+
     {{ template "header" .HeaderData }}
 
     <main>
-      {{template "main-content" .ContentData }}
+      
+      <div class="main-content">
+
+	{{ template "main-content" .ContentData }}
+
+      </div>
+      
     </main>
     
-    <footer></footer>
+    <footer>
+      <p>Par Vincent GIMBERT</p>
+    </footer>
     
   </body>
   

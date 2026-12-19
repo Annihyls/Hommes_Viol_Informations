@@ -63,6 +63,24 @@ func (sc Static) GetFavicon() func(response http.ResponseWriter, request *http.R
 	}
 }
 
+func (sc Static) GetLogo() func(response http.ResponseWriter, request *http.Request) {
+	return func(response http.ResponseWriter, request *http.Request) {
+		logoRequested := strings.TrimPrefix(filepath.Clean(request.URL.Path), "/logo/")
+		filePath := filepath.Join("images", "logo1.png")
+		if logoRequested == "white" {
+			filePath = filepath.Join("images", "logo2.png")
+		}
+		datas, err := fs.ReadFile(sc.staticFS, filePath)
+		if err != nil {
+			response.WriteHeader(http.StatusNotFound)
+			return
+		}
+		headerWriteContentType(response, Logo)
+		headerWriteCacheControl(response, Logo)
+		_, _ = response.Write(datas)
+	}
+}
+
 func (sc Static) Get404Page() func(response http.ResponseWriter, request *http.Request) {
 	tmpl, err := template.ParseFS(sc.staticFS, sc.err404Page)
 	if err != nil {

@@ -3,4 +3,5 @@ hvi_datas/
 conception/
 hvi_server/coverage-report
 hvi_server/static/favicon.png
+hvi_server/static/images
 *~

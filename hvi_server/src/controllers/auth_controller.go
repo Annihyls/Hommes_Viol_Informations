@@ -35,6 +35,15 @@ func createAuthController(tmplFS fs.FS, layoutPath string, headerPath string, au
 	}
 }
 
+func (ac Auth) getPaths() (fs.FS, []string) {
+	paths := []string{
+		ac.layoutPath,
+		ac.headerPath,
+		ac.loginPagePath,
+	}
+	return ac.tmplFS, paths
+}
+
 type ErrorDisplay struct {
 	AuthFailed bool
 }
@@ -57,7 +66,7 @@ func (ac Auth) GetLoginPage() func(response http.ResponseWriter, request *http.R
 			headerDeleteCookie(response, cookie)
 		}
 		var buf bytes.Buffer
-		errTmplRender := htmlPage.Render(&buf, ac.tmplFS, ac.layoutPath, ac.headerPath, ac.loginPagePath)
+		errTmplRender := htmlPage.Render(&buf, ac)
 		if errTmplRender != nil {
 			logger.Error("on get login page: %v", errTmplRender)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
