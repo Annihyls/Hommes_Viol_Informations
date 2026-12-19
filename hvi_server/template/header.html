@@ -1,0 +1,27 @@
+{{ define "header" }}
+
+<header>
+  
+  <nav>
+    
+    <ul>
+      
+      <li>
+	{{ if .IsLogged }}
+
+	<a href="/person">Mon profil</a>
+
+	{{ else }}
+	
+	<a href="/login">Se connecter</a>
+	
+	{{end}}
+      </li>
+      
+    </ul>
+    
+  </nav>
+  
+</header>
+
+{{ end }}

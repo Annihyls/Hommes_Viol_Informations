@@ -17,9 +17,10 @@ func CreateControllerManager(sm services.Manager, confMap config.ConfMappable) M
 	tmplFS := os.DirFS(confMap.Get(config.TemplateDirPath))
 	staticFS := os.DirFS(confMap.Get(config.StaticDirPath))
 	layoutPath := "layout.html"
+	headerPath := "header.html"
 	return Manager{
-		homeController:   createHomeController(tmplFS, layoutPath),
-		authController:   createAuthController(tmplFS, layoutPath, sm.GetAuthService()),
+		homeController:   createHomeController(tmplFS, layoutPath, headerPath),
+		authController:   createAuthController(tmplFS, layoutPath, headerPath, sm.GetAuthService()),
 		personController: createPersonController(tmplFS, sm.GetPersonService()),
 		staticController: createStaticController(staticFS),
 	}

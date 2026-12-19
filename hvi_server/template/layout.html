@@ -16,38 +16,16 @@
     
     <link href="/css/bw.css" rel="stylesheet" type="text/css">
 
-    <title>{{ block "title" . }}{{ end }} - Hommes Viol Informations</title>
+    <title>{{ template "title" .TitleData }} - Hommes Viol Informations</title>
         
   </head>
   
   <body>
     
-    <header>
-      
-      <nav>
-	
-	<ul>
-	  
-	  <li>
-	    
-	    <a href="/login">Se connecter</a>
-	    
-	  </li>
-	  
-	  <li>
-	    
-	    <a href="/person">Voir utilisateur</a>
-	    
-	  </li>
-	  
-	</ul>
-	
-      </nav>
-      
-    </header>
-    
+    {{ template "header" .HeaderData }}
+
     <main>
-      {{block "main-content" .}}{{end}}
+      {{template "main-content" .ContentData }}
     </main>
     
     <footer></footer>

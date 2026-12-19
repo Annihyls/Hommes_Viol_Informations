@@ -3,7 +3,6 @@ package controllers
 import (
 	"bytes"
 	"errors"
-	"html/template"
 	"hvi_server/httputils"
 	"hvi_server/models"
 	"hvi_server/security"
@@ -21,43 +20,46 @@ const maxAgeAuth int = 24 * 60 * 60
 type Auth struct {
 	tmplFS        fs.FS
 	layoutPath    string
+	headerPath    string
 	loginPagePath string
 	authService   services.Auth
 }
 
-func createAuthController(tmplFS fs.FS, layoutPath string, authService services.Auth) Auth {
+func createAuthController(tmplFS fs.FS, layoutPath string, headerPath string, authService services.Auth) Auth {
 	return Auth{
 		tmplFS:        tmplFS,
 		layoutPath:    layoutPath,
+		headerPath:    headerPath,
 		loginPagePath: filepath.Join("login", "login.html"),
 		authService:   authService,
 	}
 }
 
+type ErrorDisplay struct {
+	AuthFailed bool
+}
+
 func (ac Auth) GetLoginPage() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
-		tmpl, errParse := template.ParseFS(ac.tmplFS, ac.layoutPath, ac.loginPagePath)
-		if errParse != nil {
-			logger.Error("on get login page: %v", errParse)
-			http.Error(response, internalErrMsg, http.StatusInternalServerError)
-			return
+		personFromToken := getPersonFromToken(request)
+		var htmlPage HTMLPage
+		if personFromToken != nil {
+			htmlPage.HeaderData.IsLogged = true
 		}
-
-		var toto struct {
-			AuthFailed bool
+		htmlPage.ContentData = ErrorDisplay{
+			AuthFailed: false,
 		}
-		toto.AuthFailed = false
-
 		cookie, err := request.Cookie(string(httputils.LoginAuthFail))
 		if err == nil && cookie.Value == "fail" {
-			toto.AuthFailed = true
+			htmlPage.ContentData = ErrorDisplay{
+				AuthFailed: true,
+			}
 			headerDeleteCookie(response, cookie)
 		}
-
 		var buf bytes.Buffer
-		errTmplExec := tmpl.Execute(&buf, toto)
-		if errTmplExec != nil {
-			logger.Error("on get login page: %v", errTmplExec)
+		errTmplRender := htmlPage.Render(&buf, ac.tmplFS, ac.layoutPath, ac.headerPath, ac.loginPagePath)
+		if errTmplRender != nil {
+			logger.Error("on get login page: %v", errTmplRender)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
 			return
 		}

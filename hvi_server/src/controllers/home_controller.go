@@ -2,7 +2,6 @@ package controllers
 
 import (
 	"bytes"
-	"html/template"
 	"hvi_server/assert"
 	"hvi_server/httputils"
 	"hvi_server/utils/logger"
@@ -14,45 +13,43 @@ import (
 type Home struct {
 	tmplFS              fs.FS
 	layoutPath          string
+	headerPath          string
 	homePageContentPath string
 }
 
-type PersonDisplay struct {
-	Print bool
-	Name  string
-}
-
-func createHomeController(tmplFS fs.FS, layoutPath string) Home {
+func createHomeController(tmplFS fs.FS, layoutPath string, headerPath string) Home {
 	assert.That(tmplFS != nil, "tmplFS must never be nil")
 	return Home{
 		tmplFS:              tmplFS,
 		layoutPath:          layoutPath,
+		headerPath:          headerPath,
 		homePageContentPath: filepath.Join("home", "home.html"),
 	}
 }
 
+type HomeHello struct {
+	Print bool
+	Name  string
+}
+
 func (hc Home) GetPage() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
-		var pd PersonDisplay
 		personFromToken := getPersonFromToken(request)
+		var htmlPage HTMLPage
 		if personFromToken != nil {
-			pd.Print = true
-			pd.Name = personFromToken.Name
-		}
-		tmpl, errParse := template.ParseFS(hc.tmplFS, hc.layoutPath, hc.homePageContentPath)
-		if errParse != nil {
-			logger.Error("on get home page: %v", errParse)
-			http.Error(response, internalErrMsg, http.StatusInternalServerError)
-			return
+			htmlPage.ContentData = HomeHello{
+				Print: true,
+				Name:  personFromToken.Name,
+			}
+			htmlPage.HeaderData.IsLogged = true
 		}
 		var buf bytes.Buffer
-		errTmplExec := tmpl.Execute(&buf, pd)
-		if errTmplExec != nil {
-			logger.Error("on get home page: %v", errTmplExec)
+		errTmplRender := htmlPage.Render(&buf, hc.tmplFS, hc.layoutPath, hc.headerPath, hc.homePageContentPath)
+		if errTmplRender != nil {
+			logger.Error("on get home page: %v", errTmplRender)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
-
 		datas := buf.Bytes()
 		etag := httputils.CreateEtag(datas)
 		if etag.EqualsTo(headerGetEtag(request)) {
