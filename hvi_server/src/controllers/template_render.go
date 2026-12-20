@@ -7,13 +7,12 @@ import (
 	"hvi_server/assert"
 )
 
-type HeaderData struct {
+type NavigationParams struct {
 	IsLogged bool
 }
 
 type HTMLPage struct {
-	TitleData   string
-	HeaderData  HeaderData
+	Navigation  NavigationParams
 	ContentData any
 }
 

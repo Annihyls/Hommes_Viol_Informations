@@ -53,7 +53,7 @@ func (ac Auth) GetLoginPage() func(response http.ResponseWriter, request *http.R
 		personFromToken := getPersonFromToken(request)
 		var htmlPage HTMLPage
 		if personFromToken != nil {
-			htmlPage.HeaderData.IsLogged = true
+			htmlPage.Navigation.IsLogged = true
 		}
 		htmlPage.ContentData = ErrorDisplay{
 			AuthFailed: false,

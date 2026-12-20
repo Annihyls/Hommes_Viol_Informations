@@ -15,12 +15,14 @@
     <link href="/css/reset.css" rel="stylesheet" type="text/css">
 
     <link href="/css/base.css" rel="stylesheet" type="text/css">
+
+    {{ block "additional-css" . }}{{ end }}
     
-    <title>{{ template "title" .TitleData }} - Hommes Viol Informations</title>
+    <title>{{ template "title" }} - Hommes Viol Informations</title>
         
   </head>
   
-  <body class="dark-theme">
+  <body class="light-theme">
     
     <div class="top-header">
       
@@ -33,10 +35,14 @@
     </div>
     
     <div class="logo">
-      <a id="link-logo" href="/"></a>
+      <a id="link-logo" href="/">Retourner sur la page d'acceuil</a>
     </div>
 
-    {{ template "header" .HeaderData }}
+    <header>
+
+      {{ template "navigation" .Navigation }}
+      
+    </header>
 
     <main>
       
@@ -49,7 +55,23 @@
     </main>
     
     <footer>
-      <p>Par Vincent GIMBERT</p>
+      
+      <div class="footer-contacts">
+	
+	<p>Linkedin</p>
+	
+	<p>Instagram</p>
+	
+	<p>Facebook</p>
+	
+      </div>
+      
+      <div class="copyrights">
+	
+	<p>©2027 par Vincent GIMBERT</p>
+	
+      </div>
+      
     </footer>
     
   </body>

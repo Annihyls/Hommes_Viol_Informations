@@ -50,7 +50,7 @@ func (hc Home) GetPage() func(response http.ResponseWriter, request *http.Reques
 				Print: true,
 				Name:  personFromToken.Name,
 			}
-			htmlPage.HeaderData.IsLogged = true
+			htmlPage.Navigation.IsLogged = true
 		}
 		var buf bytes.Buffer
 		errTmplRender := htmlPage.Render(&buf, hc)
