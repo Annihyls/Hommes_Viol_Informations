@@ -40,7 +40,7 @@ func getTMPLFS(mode TMPLMode) fstest.MapFS {
 			"navigation.html": {
 				Data: []byte(`somedatas`),
 			},
-			"person.html": {
+			"person/profil_page.html": {
 				Data: []byte(`somedatas`),
 			},
 		}

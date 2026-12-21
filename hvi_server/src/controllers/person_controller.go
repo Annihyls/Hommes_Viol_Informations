@@ -8,6 +8,7 @@ import (
 	"hvi_server/utils/logger"
 	"io/fs"
 	"net/http"
+	"path/filepath"
 )
 
 type Person struct {
@@ -24,7 +25,7 @@ func createPersonController(tmplFS fs.FS, layoutPath string, navigationPath stri
 		tmplFS:          tmplFS,
 		layoutPath:      layoutPath,
 		navigationPath:  navigationPath,
-		profilePagePath: "person.html",
+		profilePagePath: filepath.Join("person", "profil_page.html"),
 		personService:   personService,
 	}
 }
