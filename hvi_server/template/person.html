@@ -1,28 +1,14 @@
-<!doctype html>
+{{define "title"}}Mon compte{{end}}
 
-<html lang="fr">
-  
-  <head>
-    
-    <meta charset="utf-8">
+{{define "main-content"}}
 
-    <link href="/favicon.png" rel="icon" type="image/png">
-    
-    <link href="/css/bw.css" rel="stylesheet" type="text/css"/>
-    
-    <title>Person</title>
-    
-  </head>
-  
-  <body>
-    
-    <h1>Person</h1>
+<h1>Mon compte</h1>
 
-    <p>{{.Name}}</p>
+    <p>ID: {{.ID}}</p>
 
-    <p>{{.Email}}</p>
+    <p>Nom: {{.Name}}</p>
 
-    <p>{{.ID}}</p>
+    <p>Email: {{.Email}}</p>
     
     <form action="/logout" method="POST">
 	
@@ -55,6 +41,6 @@
       
     </form>
     
-  </body>
+{{end}}
   
 </html>

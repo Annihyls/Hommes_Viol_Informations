@@ -25,9 +25,9 @@ export SECRETE_KEY_SHA512=""
 ```
 You replace "" by your wanted configuration.
 
-Then you can execute export_env.sh
+Export your environment :
 ```
-./export_env.sh
+. .env
 ```
 
 If it a success, you can execute setup_database.sh

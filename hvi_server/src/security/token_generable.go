@@ -1,12 +1,9 @@
 package security
 
 import (
-	"crypto/hmac"
-	"crypto/sha512"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
-	"hash"
 	"hvi_server/models"
 	"strings"
 	"uuid"
@@ -20,8 +17,8 @@ type TokenGenerable interface {
 }
 
 type TokenGenerator struct {
-	hashFunc   hash.Hash
-	expiration int
+	hashGenerator HashGenerable
+	expiration    int
 }
 
 type PersonInfos struct {
@@ -39,11 +36,10 @@ func toBase64(object any) (string, error) {
 	return base64.StdEncoding.EncodeToString(tokenInfosBytes), nil
 }
 
-func CreateTokenGenerator(secreteKey *SecureString) TokenGenerator {
+func CreateTokenGenerator(hashGenerator HashGenerable) TokenGenerator {
 	tg := TokenGenerator{
-		hashFunc: hmac.New(sha512.New, secreteKey.GetContent()),
+		hashGenerator: hashGenerator,
 	}
-	secreteKey.Destroy()
 	return tg
 }
 
@@ -58,7 +54,7 @@ func (tg TokenGenerator) Forge(person *models.Person, maxAge int) (string, error
 	if err != nil {
 		return "", fmt.Errorf("fail to convert in base64: %w", err)
 	}
-	hash := tg.hashFunc.Sum([]byte(b64PI))
+	hash := tg.hashGenerator.HashString(b64PI)
 	var sb strings.Builder
 	sb.WriteString(b64PI)
 	sb.WriteString(Separator)
@@ -71,7 +67,7 @@ func (tg TokenGenerator) Introspect(token string) (*models.Person, error) {
 	if !found {
 		return nil, fmt.Errorf("error during spliting")
 	}
-	hashVerif := tg.hashFunc.Sum([]byte(body))
+	hashVerif := tg.hashGenerator.HashString(body)
 	if base64.StdEncoding.EncodeToString(hashVerif[:]) != signature {
 		return nil, fmt.Errorf("body and signature are different")
 	}

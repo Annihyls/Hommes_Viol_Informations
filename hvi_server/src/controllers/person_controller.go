@@ -2,7 +2,6 @@ package controllers
 
 import (
 	"bytes"
-	"html/template"
 	"hvi_server/assert"
 	"hvi_server/httputils"
 	"hvi_server/services"
@@ -12,16 +11,37 @@ import (
 )
 
 type Person struct {
-	tmplFS        fs.FS
-	personService services.Person
+	tmplFS          fs.FS
+	layoutPath      string
+	navigationPath  string
+	profilePagePath string
+	personService   services.Person
 }
 
-func createPersonController(tmplFS fs.FS, personService services.Person) Person {
+func createPersonController(tmplFS fs.FS, layoutPath string, navigationPath string, personService services.Person) Person {
 	assert.That(tmplFS != nil, "tmplFS must never be nil")
 	return Person{
-		tmplFS:        tmplFS,
-		personService: personService,
+		tmplFS:          tmplFS,
+		layoutPath:      layoutPath,
+		navigationPath:  navigationPath,
+		profilePagePath: "person.html",
+		personService:   personService,
 	}
+}
+
+func (pc Person) getPaths() (fs.FS, []string) {
+	paths := []string{
+		pc.layoutPath,
+		pc.navigationPath,
+		pc.profilePagePath,
+	}
+	return pc.tmplFS, paths
+}
+
+type PersonView struct {
+	Name  string
+	Email string
+	ID    string
 }
 
 func (pc Person) GetProfilePage() func(response http.ResponseWriter, request *http.Request) {
@@ -38,20 +58,22 @@ func (pc Person) GetProfilePage() func(response http.ResponseWriter, request *ht
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
-		tmpl, errParse := template.ParseFS(pc.tmplFS, "person.html")
-		if errParse != nil {
-			logger.Error("%v", errParse)
-			http.Error(response, internalErrMsg, http.StatusInternalServerError)
-			return
-		}
-		var buf bytes.Buffer
-		errTmplExec := tmpl.Execute(&buf, personModel)
-		if errTmplExec != nil {
-			logger.Error("%v", errTmplExec)
-			http.Error(response, internalErrMsg, http.StatusInternalServerError)
-			return
-		}
 
+		var htmlPage HTMLPage
+		htmlPage.ContentData = PersonView{
+			Name:  personModel.Name,
+			Email: personModel.Email,
+			ID:    personModel.ID.String(),
+		}
+		htmlPage.Navigation.IsLogged = true
+
+		var buf bytes.Buffer
+		errTmplRender := htmlPage.Render(&buf, pc)
+		if errTmplRender != nil {
+			logger.Error("on get home page: %v", errTmplRender)
+			http.Error(response, internalErrMsg, http.StatusInternalServerError)
+			return
+		}
 		datas := buf.Bytes()
 		etag := httputils.CreateEtag(datas)
 

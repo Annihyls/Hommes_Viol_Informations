@@ -13,7 +13,7 @@ import (
 type Home struct {
 	tmplFS              fs.FS
 	layoutPath          string
-	headerPath          string
+	navigationPath      string
 	homePageContentPath string
 }
 
@@ -22,7 +22,7 @@ func createHomeController(tmplFS fs.FS, layoutPath string, headerPath string) Ho
 	return Home{
 		tmplFS:              tmplFS,
 		layoutPath:          layoutPath,
-		headerPath:          headerPath,
+		navigationPath:      headerPath,
 		homePageContentPath: filepath.Join("home", "home.html"),
 	}
 }
@@ -30,7 +30,7 @@ func createHomeController(tmplFS fs.FS, layoutPath string, headerPath string) Ho
 func (hc Home) getPaths() (fs.FS, []string) {
 	paths := []string{
 		hc.layoutPath,
-		hc.headerPath,
+		hc.navigationPath,
 		hc.homePageContentPath,
 	}
 	return hc.tmplFS, paths

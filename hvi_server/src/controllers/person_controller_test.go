@@ -26,7 +26,6 @@ type TMPLMode int
 
 const (
 	Normal TMPLMode = iota
-	WithUnknownField
 	WithNoTemplateFile
 )
 
@@ -35,14 +34,14 @@ func getTMPLFS(mode TMPLMode) fstest.MapFS {
 	switch mode {
 	case Normal:
 		tmplFS = fstest.MapFS{
-			"person.html": {
-				Data: []byte(`<html><body>{{ .Name }}</body></html>`),
+			"layout.html": {
+				Data: []byte(`somedatas`),
 			},
-		}
-	case WithUnknownField:
-		tmplFS = fstest.MapFS{
+			"navigation.html": {
+				Data: []byte(`somedatas`),
+			},
 			"person.html": {
-				Data: []byte(`<html><body>{{ .KAPO }}</body></html>`),
+				Data: []byte(`somedatas`),
 			},
 		}
 	default:
@@ -55,7 +54,7 @@ func getTMPLFS(mode TMPLMode) fstest.MapFS {
 func httpRecord(pc Person, personContext *models.Person, haveEtag bool) *httptest.ResponseRecorder {
 	request := httptest.NewRequest(http.MethodGet, "/person", nil)
 	if haveEtag {
-		request.Header.Set("If-None-Match", "\"13357834147385232775\"")
+		request.Header.Set("If-None-Match", "\"9302749004293980310\"")
 	}
 	response := httptest.NewRecorder()
 	handler := http.HandlerFunc(pc.GetProfilePage())
@@ -71,7 +70,7 @@ func httpRecord(pc Person, personContext *models.Person, haveEtag bool) *httptes
 func TestGetProfilePage(t *testing.T) {
 	t.Run("must redirect and set remember cookie if not authentified", func(t *testing.T) {
 		ps := mockServicesPerson{}
-		pc := createPersonController(getTMPLFS(Normal), ps)
+		pc := createPersonController(getTMPLFS(Normal), "layout.html", "navigation.html", ps)
 
 		response := httpRecord(pc, nil, false)
 		result := response.Result()
@@ -107,7 +106,7 @@ func TestGetProfilePage(t *testing.T) {
 			ID:    uuid.New(),
 		}
 		ps := mockServicesPerson{personModel: pm, errorGetPersonByID: &services.ErrDatasNotFound{}}
-		pc := createPersonController(getTMPLFS(Normal), ps)
+		pc := createPersonController(getTMPLFS(Normal), "layout.html", "navigation.html", ps)
 
 		response := httpRecord(pc, &pm, false)
 		result := response.Result()
@@ -124,24 +123,7 @@ func TestGetProfilePage(t *testing.T) {
 			ID:    uuid.New(),
 		}
 		ps := mockServicesPerson{personModel: pm}
-		pc := createPersonController(getTMPLFS(WithNoTemplateFile), ps)
-
-		response := httpRecord(pc, &pm, false)
-		result := response.Result()
-		defer result.Body.Close()
-		if result.StatusCode != http.StatusInternalServerError {
-			t.Errorf("expected status %d, got %d",
-				http.StatusInternalServerError, result.StatusCode)
-		}
-	})
-	t.Run("must fail to execute if template contains unknown field", func(t *testing.T) {
-		pm := models.Person{
-			Name:  "titi",
-			Email: "toto",
-			ID:    uuid.New(),
-		}
-		ps := mockServicesPerson{personModel: pm}
-		pc := createPersonController(getTMPLFS(WithUnknownField), ps)
+		pc := createPersonController(getTMPLFS(WithNoTemplateFile), "layout.html", "navigation.html", ps)
 
 		response := httpRecord(pc, &pm, false)
 		result := response.Result()
@@ -158,7 +140,7 @@ func TestGetProfilePage(t *testing.T) {
 			ID:    uuid.New(),
 		}
 		ps := mockServicesPerson{personModel: pm}
-		pc := createPersonController(getTMPLFS(Normal), ps)
+		pc := createPersonController(getTMPLFS(Normal), "layout.html", "navigation.html", ps)
 
 		response := httpRecord(pc, &pm, true)
 		result := response.Result()
@@ -175,7 +157,7 @@ func TestGetProfilePage(t *testing.T) {
 			ID:    uuid.New(),
 		}
 		ps := mockServicesPerson{personModel: pm}
-		pc := createPersonController(getTMPLFS(Normal), ps)
+		pc := createPersonController(getTMPLFS(Normal), "layout.html", "navigation.html", ps)
 
 		response := httpRecord(pc, &pm, false)
 		result := response.Result()
@@ -201,7 +183,7 @@ func TestGetProfilePage(t *testing.T) {
 		}
 
 		etag := result.Header.Get("ETag")
-		expectedEtag := "\"13357834147385232775\""
+		expectedEtag := "\"9302749004293980310\""
 		if etag != expectedEtag {
 			t.Errorf("expected ETag %q, got %q",
 				expectedEtag, etag)

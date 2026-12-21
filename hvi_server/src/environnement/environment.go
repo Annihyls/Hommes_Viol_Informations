@@ -24,7 +24,8 @@ const (
 	UserPostgresPassword SecureKey = "USER_POSTGRES_PASSWORD"
 	UserInternalPassword SecureKey = "USER_INTERNAL_PASSWORD"
 	UserExternalPassword SecureKey = "USER_EXTERNAL_PASSWORD"
-	SecreteKeySHA512     SecureKey = "SECRETE_KEY_SHA512"
+	SecreteKeyTokens     SecureKey = "SECRETE_KEY_TOKENS"
+	SecreteKeyPasswords  SecureKey = "SECRETE_KEY_PASSWORDS"
 )
 
 func getSecureKeys() []SecureKey {
@@ -32,7 +33,8 @@ func getSecureKeys() []SecureKey {
 		UserPostgresPassword,
 		UserInternalPassword,
 		UserExternalPassword,
-		SecreteKeySHA512,
+		SecreteKeyTokens,
+		SecreteKeyPasswords,
 	}
 }
 

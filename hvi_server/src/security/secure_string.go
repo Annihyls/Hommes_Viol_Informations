@@ -23,14 +23,14 @@ func NewSecureString(str string) *SecureString {
 	}
 }
 
-func (sstr *SecureString) IsEmpty() bool {
+func (sstr SecureString) IsEmpty() bool {
 	if sstr.destroyed || sstr.content == nil {
 		return true
 	}
 	return false
 }
 
-func (sstr *SecureString) GetContent() []byte {
+func (sstr SecureString) GetContent() []byte {
 	if sstr.destroyed || sstr.content == nil {
 		return nil
 	}

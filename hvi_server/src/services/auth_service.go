@@ -11,17 +11,20 @@ type Auth interface {
 }
 
 type authService struct {
-	instances db.Instances
+	instances     db.Instances
+	hashGenerator security.HashGenerable
 }
 
-func createAuthService(instances db.Instances) authService {
+func createAuthService(instances db.Instances, hashGenerator security.HashGenerable) authService {
 	return authService{
-		instances: instances,
+		instances:     instances,
+		hashGenerator: hashGenerator,
 	}
 }
 func (auth authService) Authenticate(email string, password *security.SecureString) (*models.Person, error) {
-	rows, err := auth.instances.QuerySQLAsExternal("SELECT id, name, role FROM person WHERE email = $1 AND password = $2", email, password.GetContent())
+	hashedPassword := auth.hashGenerator.HashPassword(password)
 	password.Destroy()
+	rows, err := auth.instances.QuerySQLAsExternal("SELECT id, name, role FROM person WHERE email = $1 AND hashed_password = $2", email, hashedPassword)
 	if err != nil {
 		return nil, err
 	}
