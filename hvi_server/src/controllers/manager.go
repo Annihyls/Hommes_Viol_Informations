@@ -3,13 +3,8 @@ package controllers
 import (
 	config "hvi_server/serverconfig"
 	"hvi_server/services"
-	"io/fs"
 	"os"
 )
-
-type FSPathable interface {
-	getPaths() (fs.FS, []string)
-}
 
 type Manager struct {
 	homeController   Home

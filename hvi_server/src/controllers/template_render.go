@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html/template"
 	"hvi_server/assert"
+	"io/fs"
 )
 
 type NavigationParams struct {
@@ -16,9 +17,8 @@ type HTMLPage struct {
 	ContentData any
 }
 
-func (p HTMLPage) Render(buffer *bytes.Buffer, fsPath FSPathable) error {
-	assert.That(fsPath != nil, "fsPath must never be nil")
-	fileSystem, paths := fsPath.getPaths()
+func (p HTMLPage) Render(buffer *bytes.Buffer, fileSystem fs.FS, paths ...string) error {
+	assert.That(fileSystem != nil, "fileSystem must never be nil")
 	tmpl, errParse := template.ParseFS(fileSystem, paths...)
 	if errParse != nil {
 		return fmt.Errorf("during parsing: %w", errParse)

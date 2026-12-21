@@ -131,6 +131,12 @@ main {
     max-width: 80em;
 }
 
+#main-nav-ul {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
 h1 {
     color: var(--title-color);
     font-size: 2em;

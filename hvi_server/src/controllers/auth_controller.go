@@ -18,30 +18,21 @@ import (
 const maxAgeAuth int = 24 * 60 * 60
 
 type Auth struct {
-	tmplFS        fs.FS
-	layoutPath    string
-	headerPath    string
-	loginPagePath string
-	authService   services.Auth
+	tmplFS         fs.FS
+	layoutPath     string
+	navigationPath string
+	loginPagePath  string
+	authService    services.Auth
 }
 
 func createAuthController(tmplFS fs.FS, layoutPath string, headerPath string, authService services.Auth) Auth {
 	return Auth{
-		tmplFS:        tmplFS,
-		layoutPath:    layoutPath,
-		headerPath:    headerPath,
-		loginPagePath: filepath.Join("login", "login.html"),
-		authService:   authService,
+		tmplFS:         tmplFS,
+		layoutPath:     layoutPath,
+		navigationPath: headerPath,
+		loginPagePath:  filepath.Join("login", "login.html"),
+		authService:    authService,
 	}
-}
-
-func (ac Auth) getPaths() (fs.FS, []string) {
-	paths := []string{
-		ac.layoutPath,
-		ac.headerPath,
-		ac.loginPagePath,
-	}
-	return ac.tmplFS, paths
 }
 
 type ErrorDisplay struct {
@@ -66,7 +57,12 @@ func (ac Auth) GetLoginPage() func(response http.ResponseWriter, request *http.R
 			headerDeleteCookie(response, cookie)
 		}
 		var buf bytes.Buffer
-		errTmplRender := htmlPage.Render(&buf, ac)
+		errTmplRender := htmlPage.Render(
+			&buf,
+			ac.tmplFS,
+			ac.layoutPath,
+			ac.navigationPath,
+			ac.loginPagePath)
 		if errTmplRender != nil {
 			logger.Error("on get login page: %v", errTmplRender)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)

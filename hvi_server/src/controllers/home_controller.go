@@ -27,15 +27,6 @@ func createHomeController(tmplFS fs.FS, layoutPath string, headerPath string) Ho
 	}
 }
 
-func (hc Home) getPaths() (fs.FS, []string) {
-	paths := []string{
-		hc.layoutPath,
-		hc.navigationPath,
-		hc.homePageContentPath,
-	}
-	return hc.tmplFS, paths
-}
-
 type HomeHello struct {
 	Print bool
 	Name  string
@@ -53,7 +44,12 @@ func (hc Home) GetPage() func(response http.ResponseWriter, request *http.Reques
 			htmlPage.Navigation.IsLogged = true
 		}
 		var buf bytes.Buffer
-		errTmplRender := htmlPage.Render(&buf, hc)
+		errTmplRender := htmlPage.Render(
+			&buf,
+			hc.tmplFS,
+			hc.layoutPath,
+			hc.navigationPath,
+			hc.homePageContentPath)
 		if errTmplRender != nil {
 			logger.Error("on get home page: %v", errTmplRender)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)

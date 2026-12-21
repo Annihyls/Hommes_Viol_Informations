@@ -13,7 +13,7 @@ type Manager struct {
 func CreateServicesManager(instances db.Instances, hashGenerator security.HashGenerable) Manager {
 	return Manager{
 		authService:   createAuthService(instances, hashGenerator),
-		personService: createPersonService(instances),
+		personService: createPersonService(instances, hashGenerator),
 	}
 }
 

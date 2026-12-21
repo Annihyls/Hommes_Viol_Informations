@@ -4,39 +4,35 @@ import (
 	"bytes"
 	"hvi_server/assert"
 	"hvi_server/httputils"
+	"hvi_server/models"
+	"hvi_server/security"
 	"hvi_server/services"
 	"hvi_server/utils/logger"
 	"io/fs"
 	"net/http"
 	"path/filepath"
+	"uuid"
 )
 
 type Person struct {
-	tmplFS          fs.FS
-	layoutPath      string
-	navigationPath  string
-	profilePagePath string
-	personService   services.Person
+	tmplFS                fs.FS
+	layoutPath            string
+	navigationPath        string
+	profilePagePath       string
+	accountCreatePagePath string
+	personService         services.Person
 }
 
 func createPersonController(tmplFS fs.FS, layoutPath string, navigationPath string, personService services.Person) Person {
 	assert.That(tmplFS != nil, "tmplFS must never be nil")
 	return Person{
-		tmplFS:          tmplFS,
-		layoutPath:      layoutPath,
-		navigationPath:  navigationPath,
-		profilePagePath: filepath.Join("person", "profil_page.html"),
-		personService:   personService,
+		tmplFS:                tmplFS,
+		layoutPath:            layoutPath,
+		navigationPath:        navigationPath,
+		profilePagePath:       filepath.Join("person", "profil_page.html"),
+		accountCreatePagePath: filepath.Join("person", "create_person_form.html"),
+		personService:         personService,
 	}
-}
-
-func (pc Person) getPaths() (fs.FS, []string) {
-	paths := []string{
-		pc.layoutPath,
-		pc.navigationPath,
-		pc.profilePagePath,
-	}
-	return pc.tmplFS, paths
 }
 
 type PersonView struct {
@@ -69,7 +65,12 @@ func (pc Person) GetProfilePage() func(response http.ResponseWriter, request *ht
 		htmlPage.Navigation.IsLogged = true
 
 		var buf bytes.Buffer
-		errTmplRender := htmlPage.Render(&buf, pc)
+		errTmplRender := htmlPage.Render(
+			&buf,
+			pc.tmplFS,
+			pc.layoutPath,
+			pc.navigationPath,
+			pc.profilePagePath)
 		if errTmplRender != nil {
 			logger.Error("on get home page: %v", errTmplRender)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
@@ -86,6 +87,58 @@ func (pc Person) GetProfilePage() func(response http.ResponseWriter, request *ht
 		headerWriteContentType(response, HTML)
 		headerWriteCacheControl(response, HTML)
 		_, _ = response.Write(datas)
+	}
+}
+
+func (pc Person) GetAccountCreationPage() func(response http.ResponseWriter, request *http.Request) {
+	return func(response http.ResponseWriter, request *http.Request) {
+		personFromToken := getPersonFromToken(request)
+		var htmlPage HTMLPage
+		if personFromToken != nil {
+			htmlPage.Navigation.IsLogged = true
+		}
+		var buf bytes.Buffer
+		errTmplRender := htmlPage.Render(
+			&buf,
+			pc.tmplFS,
+			pc.layoutPath,
+			pc.navigationPath,
+			pc.accountCreatePagePath)
+		if errTmplRender != nil {
+			logger.Error("on get home page: %v", errTmplRender)
+			http.Error(response, internalErrMsg, http.StatusInternalServerError)
+			return
+		}
+		datas := buf.Bytes()
+		etag := httputils.CreateEtag(datas)
+
+		if etag.EqualsTo(headerGetEtag(request)) {
+			response.WriteHeader(http.StatusNotModified)
+			return
+		}
+		headerWriteEtag(response, etag)
+		headerWriteContentType(response, HTML)
+		headerWriteCacheControl(response, HTML)
+		_, _ = response.Write(datas)
+	}
+}
+
+func (pc Person) CreateAccount() func(response http.ResponseWriter, request *http.Request) {
+	return func(response http.ResponseWriter, request *http.Request) {
+		toto := &models.Person{
+			ID:    uuid.New(),
+			Name:  "toto",
+			Email: "toto@yahoo.fr",
+			Role:  models.New,
+		}
+		password := security.NewSecureString("toto")
+		err := pc.personService.CreatePerson(toto, password)
+		if err != nil {
+			logger.Error("on account creation: %v", err)
+			http.Error(response, internalErrMsg, http.StatusInternalServerError)
+			return
+		}
+		http.Redirect(response, request, "/", http.StatusSeeOther)
 	}
 }
 
