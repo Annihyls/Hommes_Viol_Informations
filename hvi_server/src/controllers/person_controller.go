@@ -125,14 +125,16 @@ func (pc Person) GetAccountCreationPage() func(response http.ResponseWriter, req
 
 func (pc Person) CreateAccount() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
-		toto := &models.Person{
+		name := request.FormValue("name")
+		email := request.FormValue("email")
+		password := security.NewSecureString(request.FormValue("password"))
+		personDatas := &models.Person{
 			ID:    uuid.New(),
-			Name:  "toto",
-			Email: "toto@yahoo.fr",
+			Name:  name,
+			Email: email,
 			Role:  models.New,
 		}
-		password := security.NewSecureString("toto")
-		err := pc.personService.CreatePerson(toto, password)
+		err := pc.personService.CreatePerson(personDatas, password)
 		if err != nil {
 			logger.Error("on account creation: %v", err)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
