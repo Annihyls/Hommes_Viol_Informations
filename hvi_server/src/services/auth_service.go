@@ -24,7 +24,7 @@ func createAuthService(instances db.Instances, hashGenerator security.HashGenera
 func (auth authService) Authenticate(email string, password *security.SecureString) (*models.Person, error) {
 	hashedPassword := auth.hashGenerator.HashPassword(password)
 	password.Destroy()
-	rows, err := auth.instances.QuerySQLAsExternal("SELECT id, name, role FROM person WHERE email = $1 AND hashed_password = $2", email, hashedPassword)
+	rows, err := auth.instances.QuerySQLAsExternal("SELECT id, username, role FROM account WHERE email = $1 AND hashed_password = $2", email, hashedPassword)
 	if err != nil {
 		return nil, err
 	}

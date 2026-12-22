@@ -3,9 +3,9 @@ CREATE TABLE IF NOT EXISTS role (
 	name VARCHAR(15) NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS person (
-	id UUID PRIMARY KEY NOT NULL,
-	name VARCHAR(255) NOT NULL,
+CREATE TABLE IF NOT EXISTS account (
+       	id UUID PRIMARY KEY NOT NULL,
+	username VARCHAR(255) NOT NULL,
 	email VARCHAR(255) NOT NULL UNIQUE,
 	hashed_password BYTEA NOT NULL,
 	is_email_verified BOOL NOT NULL,
@@ -22,8 +22,8 @@ CREATE TABLE IF NOT EXISTS category (
 	date_last_modification TIMESTAMP WITH TIME ZONE NOT NULL,
 	id_creator UUID NOT NULL,
 	id_last_editor UUID NOT NULL,
-	FOREIGN KEY (id_creator) REFERENCES person (id),
-	FOREIGN KEY (id_last_editor) REFERENCES person (id)
+	FOREIGN KEY (id_creator) REFERENCES account (id),
+	FOREIGN KEY (id_last_editor) REFERENCES account (id)
 );
 
 CREATE TABLE IF NOT EXISTS section (
@@ -36,8 +36,8 @@ CREATE TABLE IF NOT EXISTS section (
 	id_creator UUID NOT NULL,
 	id_last_editor UUID NOT NULL,
 	FOREIGN KEY (id_category) REFERENCES category (id),
-	FOREIGN KEY (id_creator) REFERENCES person (id),
-	FOREIGN KEY (id_last_editor) REFERENCES person (id)
+	FOREIGN KEY (id_creator) REFERENCES account (id),
+	FOREIGN KEY (id_last_editor) REFERENCES account (id)
 );
 
 CREATE TABLE IF NOT EXISTS subject (
@@ -50,8 +50,8 @@ CREATE TABLE IF NOT EXISTS subject (
 	id_creator UUID NOT NULL,
 	id_last_editor UUID NOT NULL,
 	FOREIGN KEY (id_section) REFERENCES section (id),
-	FOREIGN KEY (id_creator) REFERENCES person (id),
-	FOREIGN KEY (id_last_editor) REFERENCES person (id)
+	FOREIGN KEY (id_creator) REFERENCES account (id),
+	FOREIGN KEY (id_last_editor) REFERENCES account (id)
 );
 
 CREATE TABLE IF NOT EXISTS message (
@@ -64,8 +64,8 @@ CREATE TABLE IF NOT EXISTS message (
 	id_creator UUID NOT NULL,
 	id_last_editor UUID NOT NULL,
 	FOREIGN KEY (id_subject) REFERENCES subject (id),
-	FOREIGN KEY (id_creator) REFERENCES person (id),
-	FOREIGN KEY (id_last_editor) REFERENCES person (id)
+	FOREIGN KEY (id_creator) REFERENCES account (id),
+	FOREIGN KEY (id_last_editor) REFERENCES account (id)
 );
 
 

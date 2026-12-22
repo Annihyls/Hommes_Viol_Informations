@@ -3,9 +3,9 @@ INSERT INTO role (indice, name) VALUES (1, 'advanced');
 INSERT INTO role (indice, name) VALUES (2, 'moderator');
 INSERT INTO role (indice, name) VALUES (3, 'administrator');
 
-INSERT INTO person (
+INSERT INTO account (
 	id,
-	name,
+	username,
 	email,
 	hashed_password,
 	is_email_verified,
@@ -23,9 +23,9 @@ INSERT INTO person (
 	3
 );
 
-INSERT INTO person (
+INSERT INTO account (
 	id,
-	name,
+	username,
 	email,
 	hashed_password,
 	is_email_verified,

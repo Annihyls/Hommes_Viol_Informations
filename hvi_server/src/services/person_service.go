@@ -26,7 +26,7 @@ func createPersonService(instances db.Instances, hashGenerator security.HashGene
 }
 
 func (ps personService) GetPersonByID(id uuid.UUID) (*models.Person, error) {
-	rows, err := ps.instances.QuerySQLAsExternal("SELECT id, name, email FROM person WHERE id = $1", id)
+	rows, err := ps.instances.QuerySQLAsExternal("SELECT id, username, email FROM account WHERE id = $1", id)
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +46,7 @@ func (ps personService) GetPersonByID(id uuid.UUID) (*models.Person, error) {
 
 func (ps personService) CreatePerson(person *models.Person, password *security.SecureString) error {
 	hashedPassword := ps.hashGenerator.HashPassword(password)
-	_, err := ps.instances.QuerySQLAsInternal("INSERT INTO person (id, name, email, hashed_password, is_email_verified, date_account_creation, date_last_connexion, role) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)", person.ID, person.Name, person.Email, hashedPassword, false, time.Now(), time.Now(), person.Role)
+	_, err := ps.instances.QuerySQLAsInternal("INSERT INTO account (id, username, email, hashed_password, is_email_verified, date_account_creation, date_last_connexion, role) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)", person.ID, person.Name, person.Email, hashedPassword, false, time.Now(), time.Now(), person.Role)
 	if err != nil {
 		return err
 	}

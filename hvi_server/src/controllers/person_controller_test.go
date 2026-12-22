@@ -5,6 +5,7 @@ import (
 	"hvi_server/httputils"
 	"hvi_server/middleware"
 	"hvi_server/models"
+	"hvi_server/security"
 	"hvi_server/services"
 	"net/http"
 	"net/http/httptest"
@@ -18,8 +19,12 @@ type mockServicesPerson struct {
 	errorGetPersonByID error
 }
 
-func (sp mockServicesPerson) GetPersonByID(id uuid.UUID) (*models.Person, error) {
-	return &sp.personModel, sp.errorGetPersonByID
+func (msp mockServicesPerson) GetPersonByID(id uuid.UUID) (*models.Person, error) {
+	return &msp.personModel, msp.errorGetPersonByID
+}
+
+func (msp mockServicesPerson) CreatePerson(person *models.Person, password *security.SecureString) error {
+	return nil
 }
 
 type TMPLMode int
