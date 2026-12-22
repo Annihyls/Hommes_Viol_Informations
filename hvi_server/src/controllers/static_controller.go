@@ -65,8 +65,8 @@ func (sc Static) GetFavicon() func(response http.ResponseWriter, request *http.R
 
 func (sc Static) GetLogo() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
-		logoRequested := strings.TrimPrefix(filepath.Clean(request.URL.Path), "/logo/")
 		filePath := filepath.Join("images", "logo1.png")
+		logoRequested := strings.TrimPrefix(filepath.Clean(request.URL.Path), "/logo/")
 		if logoRequested == "white" {
 			filePath = filepath.Join("images", "logo2.png")
 		}
