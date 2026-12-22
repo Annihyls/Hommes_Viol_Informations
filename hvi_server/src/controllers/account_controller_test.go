@@ -64,7 +64,7 @@ func httpRecord(accountController Account, accountContext *models.Account, haveE
 	response := httptest.NewRecorder()
 	handler := http.HandlerFunc(accountController.GetProfilePage())
 	if accountContext != nil {
-		ctx := context.WithValue(request.Context(), middleware.Account, &security.AuthInfos{
+		ctx := context.WithValue(request.Context(), middleware.Account, &models.AuthInfos{
 			ID:       accountContext.ID,
 			Username: accountContext.Username,
 			Role:     accountContext.Role,

@@ -15,8 +15,6 @@ import (
 	"strings"
 )
 
-const maxAgeAuth int = 24 * 60 * 60
-
 type Auth struct {
 	tmplFS         fs.FS
 	layoutPath     string
@@ -94,11 +92,12 @@ func (ac Auth) Logout() func(response http.ResponseWriter, request *http.Request
 }
 
 func forgeAndSetAuthTokenCookie(response http.ResponseWriter, tokenGenerator security.TokenGenerable, account *models.Account) error {
-	token, errForge := tokenGenerator.Forge(account, maxAgeAuth)
+	var maxAgeAuthInSeconds int = 24 * 60 * 60
+	token, errForge := tokenGenerator.Forge(account, maxAgeAuthInSeconds)
 	if errForge != nil {
 		return errForge
 	}
-	authCookie := httputils.CreateAuthorizationCookie(token, maxAgeAuth)
+	authCookie := httputils.CreateAuthorizationCookie(token, maxAgeAuthInSeconds)
 	headerSetCookie(response, authCookie)
 	return nil
 }
