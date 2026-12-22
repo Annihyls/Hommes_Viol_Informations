@@ -78,10 +78,10 @@ func httpRecord(accountController Account, accountContext *models.Account, haveE
 
 func TestGetProfilePage(t *testing.T) {
 	t.Run("must redirect and set remember cookie if not authentified", func(t *testing.T) {
-		ps := mockServicesAccount{}
-		pc := createAccountController(getTMPLFS(Normal), "layout.html", "navigation.html", ps)
+		mockServiceAccount := mockServicesAccount{}
+		accountController := createAccountController(getTMPLFS(Normal), "layout.html", "navigation.html", mockServiceAccount)
 
-		response := httpRecord(pc, nil, false)
+		response := httpRecord(accountController, nil, false)
 		result := response.Result()
 		defer result.Body.Close()
 		if result.StatusCode != http.StatusSeeOther {
@@ -114,8 +114,8 @@ func TestGetProfilePage(t *testing.T) {
 			Email:    "toto",
 			ID:       uuid.New(),
 		}
-		mockServAccount := mockServicesAccount{accountModel: fakeAccount, errorGetAccountByID: &services.ErrDatasNotFound{}}
-		accountController := createAccountController(getTMPLFS(Normal), "layout.html", "navigation.html", mockServAccount)
+		mockServiceAccount := mockServicesAccount{accountModel: fakeAccount, errorGetAccountByID: &services.ErrDatasNotFound{}}
+		accountController := createAccountController(getTMPLFS(Normal), "layout.html", "navigation.html", mockServiceAccount)
 
 		response := httpRecord(accountController, &fakeAccount, false)
 		result := response.Result()
@@ -126,15 +126,15 @@ func TestGetProfilePage(t *testing.T) {
 		}
 	})
 	t.Run("must get an error if fail to read filesystem", func(t *testing.T) {
-		pm := models.Account{
+		fakeAccount := models.Account{
 			Username: "titi",
 			Email:    "toto",
 			ID:       uuid.New(),
 		}
-		ps := mockServicesAccount{accountModel: pm}
-		pc := createAccountController(getTMPLFS(WithNoTemplateFile), "layout.html", "navigation.html", ps)
+		mockServiceAccount := mockServicesAccount{accountModel: fakeAccount}
+		accountController := createAccountController(getTMPLFS(WithNoTemplateFile), "layout.html", "navigation.html", mockServiceAccount)
 
-		response := httpRecord(pc, &pm, false)
+		response := httpRecord(accountController, &fakeAccount, false)
 		result := response.Result()
 		defer result.Body.Close()
 		if result.StatusCode != http.StatusInternalServerError {
@@ -143,15 +143,15 @@ func TestGetProfilePage(t *testing.T) {
 		}
 	})
 	t.Run("must return seeother if correct etag defined", func(t *testing.T) {
-		pm := models.Account{
+		fakeAccount := models.Account{
 			Username: "titi",
 			Email:    "toto",
 			ID:       uuid.New(),
 		}
-		ps := mockServicesAccount{accountModel: pm}
-		pc := createAccountController(getTMPLFS(Normal), "layout.html", "navigation.html", ps)
+		mockServiceAccount := mockServicesAccount{accountModel: fakeAccount}
+		accountController := createAccountController(getTMPLFS(Normal), "layout.html", "navigation.html", mockServiceAccount)
 
-		response := httpRecord(pc, &pm, true)
+		response := httpRecord(accountController, &fakeAccount, true)
 		result := response.Result()
 		defer result.Body.Close()
 		if result.StatusCode != http.StatusNotModified {
@@ -160,15 +160,15 @@ func TestGetProfilePage(t *testing.T) {
 		}
 	})
 	t.Run("must work fine", func(t *testing.T) {
-		pm := models.Account{
+		fakeAccount := models.Account{
 			Username: "titi",
 			Email:    "toto",
 			ID:       uuid.New(),
 		}
-		ps := mockServicesAccount{accountModel: pm}
-		pc := createAccountController(getTMPLFS(Normal), "layout.html", "navigation.html", ps)
+		mockServiceAccount := mockServicesAccount{accountModel: fakeAccount}
+		accountController := createAccountController(getTMPLFS(Normal), "layout.html", "navigation.html", mockServiceAccount)
 
-		response := httpRecord(pc, &pm, false)
+		response := httpRecord(accountController, &fakeAccount, false)
 		result := response.Result()
 		defer result.Body.Close()
 
