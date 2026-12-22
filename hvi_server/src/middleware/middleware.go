@@ -27,16 +27,16 @@ func HTTPMethodOverride(next http.Handler) http.Handler {
 type AuthKey int
 
 const (
-	Person AuthKey = iota
+	Account AuthKey = iota
 )
 
 func TokenIntrospecter(next http.Handler, tokenGenerator security.TokenGenerable) http.Handler {
 	return http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
 		cookies, err := request.Cookie(httputils.AuthCookieName)
 		if err == nil {
-			personInfos, errIntrospect := tokenGenerator.Introspect(cookies.Value)
+			authInfos, errIntrospect := tokenGenerator.Introspect(cookies.Value)
 			if errIntrospect == nil {
-				ctx := context.WithValue(request.Context(), Person, personInfos)
+				ctx := context.WithValue(request.Context(), Account, authInfos)
 				next.ServeHTTP(response, request.WithContext(ctx))
 				return
 			}

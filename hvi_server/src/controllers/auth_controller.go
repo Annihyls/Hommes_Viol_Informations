@@ -41,9 +41,9 @@ type ErrorDisplay struct {
 
 func (ac Auth) GetLoginPage() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
-		personFromToken := getPersonFromToken(request)
+		authInfosFromToken := getAuthInfosFromToken(request)
 		var htmlPage HTMLPage
-		if personFromToken != nil {
+		if authInfosFromToken != nil {
 			htmlPage.Navigation.IsLogged = true
 		}
 		htmlPage.ContentData = ErrorDisplay{
@@ -93,8 +93,8 @@ func (ac Auth) Logout() func(response http.ResponseWriter, request *http.Request
 	}
 }
 
-func forgeAndSetAuthTokenCookie(response http.ResponseWriter, tokenGenerator security.TokenGenerable, person *models.Person) error {
-	token, errForge := tokenGenerator.Forge(person, maxAgeAuth)
+func forgeAndSetAuthTokenCookie(response http.ResponseWriter, tokenGenerator security.TokenGenerable, account *models.Account) error {
+	token, errForge := tokenGenerator.Forge(account, maxAgeAuth)
 	if errForge != nil {
 		return errForge
 	}
@@ -136,8 +136,8 @@ func (ac Auth) Authenticate(tokenGenerator security.TokenGenerable) func(respons
 	return func(response http.ResponseWriter, request *http.Request) {
 		email := request.FormValue("email")
 		password := security.NewSecureString(request.FormValue("password"))
-		person, errAuth := ac.authService.Authenticate(email, password)
-		if person == nil || errors.Is(errAuth, &services.ErrDatasNotFound{}) {
+		account, errAuth := ac.authService.Authenticate(email, password)
+		if account == nil || errors.Is(errAuth, &services.ErrDatasNotFound{}) {
 			flashCookie := httputils.CreateFlashCookie(httputils.LoginAuthFail, "fail")
 			headerSetCookie(response, flashCookie)
 			http.Redirect(response, request, "/login", http.StatusSeeOther)
@@ -149,7 +149,7 @@ func (ac Auth) Authenticate(tokenGenerator security.TokenGenerable) func(respons
 			return
 		}
 
-		errForge := forgeAndSetAuthTokenCookie(response, tokenGenerator, person)
+		errForge := forgeAndSetAuthTokenCookie(response, tokenGenerator, account)
 		if errForge != nil {
 			logger.Error("authentificate: %v", errForge)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)

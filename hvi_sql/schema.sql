@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS account (
 	hashed_password BYTEA NOT NULL,
 	is_email_verified BOOL NOT NULL,
 	date_account_creation TIMESTAMP WITH TIME ZONE NOT NULL,
-	date_last_connexion TIMESTAMP WITH TIME ZONE NOT NULL,
+	date_last_connection TIMESTAMP WITH TIME ZONE NOT NULL,
 	role SMALLINT NOT NULL,
 	FOREIGN KEY (role) REFERENCES role (indice)
 );

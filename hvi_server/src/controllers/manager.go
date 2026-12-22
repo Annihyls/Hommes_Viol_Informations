@@ -7,10 +7,10 @@ import (
 )
 
 type Manager struct {
-	homeController   Home
-	authController   Auth
-	personController Person
-	staticController Static
+	homeController    Home
+	authController    Auth
+	accountController Account
+	staticController  Static
 }
 
 func CreateControllerManager(sm services.Manager, confMap config.ConfMappable) Manager {
@@ -19,10 +19,10 @@ func CreateControllerManager(sm services.Manager, confMap config.ConfMappable) M
 	layoutPath := "layout.html"
 	navigationPath := "navigation.html"
 	return Manager{
-		homeController:   createHomeController(tmplFS, layoutPath, navigationPath),
-		authController:   createAuthController(tmplFS, layoutPath, navigationPath, sm.GetAuthService()),
-		personController: createPersonController(tmplFS, layoutPath, navigationPath, sm.GetPersonService()),
-		staticController: createStaticController(staticFS),
+		homeController:    createHomeController(tmplFS, layoutPath, navigationPath),
+		authController:    createAuthController(tmplFS, layoutPath, navigationPath, sm.GetAuthService()),
+		accountController: createAccountController(tmplFS, layoutPath, navigationPath, sm.GetAccountService()),
+		staticController:  createStaticController(staticFS),
 	}
 }
 
@@ -32,8 +32,8 @@ func (cm Manager) GetHomeController() Home {
 func (cm Manager) GetAuthController() Auth {
 	return cm.authController
 }
-func (cm Manager) GetPersonController() Person {
-	return cm.personController
+func (cm Manager) GetAccountController() Account {
+	return cm.accountController
 }
 func (cm Manager) GetStaticController() Static {
 	return cm.staticController

@@ -11,56 +11,55 @@ import (
 	"io/fs"
 	"net/http"
 	"path/filepath"
-	"uuid"
 )
 
-type Person struct {
+type Account struct {
 	tmplFS                fs.FS
 	layoutPath            string
 	navigationPath        string
 	profilePagePath       string
 	accountCreatePagePath string
-	personService         services.Person
+	accountService        services.Account
 }
 
-func createPersonController(tmplFS fs.FS, layoutPath string, navigationPath string, personService services.Person) Person {
+func createAccountController(tmplFS fs.FS, layoutPath string, navigationPath string, accountService services.Account) Account {
 	assert.That(tmplFS != nil, "tmplFS must never be nil")
-	return Person{
+	return Account{
 		tmplFS:                tmplFS,
 		layoutPath:            layoutPath,
 		navigationPath:        navigationPath,
-		profilePagePath:       filepath.Join("person", "profil_page.html"),
-		accountCreatePagePath: filepath.Join("person", "create_person_form.html"),
-		personService:         personService,
+		profilePagePath:       filepath.Join("account", "profil_page.html"),
+		accountCreatePagePath: filepath.Join("account", "create_account_form.html"),
+		accountService:        accountService,
 	}
 }
 
-type PersonView struct {
+type AccountView struct {
 	Name  string
 	Email string
 	ID    string
 }
 
-func (pc Person) GetProfilePage() func(response http.ResponseWriter, request *http.Request) {
+func (pc Account) GetProfilePage() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
-		personFromToken := getPersonFromToken(request)
-		if personFromToken == nil {
-			rememberURI(response, "/person")
+		authInfosFromToken := getAuthInfosFromToken(request)
+		if authInfosFromToken == nil {
+			rememberURI(response, "/account")
 			http.Redirect(response, request, "/login", http.StatusSeeOther)
 			return
 		}
-		personModel, err := pc.personService.GetPersonByID(personFromToken.ID)
-		if err != nil || personModel == nil {
+		accountModel, err := pc.accountService.GetAccountByID(authInfosFromToken.ID)
+		if err != nil || accountModel == nil {
 			logger.Error("%v", err)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
 
 		var htmlPage HTMLPage
-		htmlPage.ContentData = PersonView{
-			Name:  personModel.Name,
-			Email: personModel.Email,
-			ID:    personModel.ID.String(),
+		htmlPage.ContentData = AccountView{
+			Name:  accountModel.Username,
+			Email: accountModel.Email,
+			ID:    accountModel.ID.String(),
 		}
 		htmlPage.Navigation.IsLogged = true
 
@@ -90,11 +89,11 @@ func (pc Person) GetProfilePage() func(response http.ResponseWriter, request *ht
 	}
 }
 
-func (pc Person) GetAccountCreationPage() func(response http.ResponseWriter, request *http.Request) {
+func (pc Account) GetAccountCreationPage() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
-		personFromToken := getPersonFromToken(request)
+		accountFromToken := getAuthInfosFromToken(request)
 		var htmlPage HTMLPage
-		if personFromToken != nil {
+		if accountFromToken != nil {
 			htmlPage.Navigation.IsLogged = true
 		}
 		var buf bytes.Buffer
@@ -105,7 +104,7 @@ func (pc Person) GetAccountCreationPage() func(response http.ResponseWriter, req
 			pc.navigationPath,
 			pc.accountCreatePagePath)
 		if errTmplRender != nil {
-			logger.Error("on get home page: %v", errTmplRender)
+			logger.Error("on get account creation page: %v", errTmplRender)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
 			return
 		}
@@ -123,18 +122,13 @@ func (pc Person) GetAccountCreationPage() func(response http.ResponseWriter, req
 	}
 }
 
-func (pc Person) CreateAccount() func(response http.ResponseWriter, request *http.Request) {
+func (pc Account) CreateAccount() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
 		name := request.FormValue("name")
 		email := request.FormValue("email")
 		password := security.NewSecureString(request.FormValue("password"))
-		personDatas := &models.Person{
-			ID:    uuid.New(),
-			Name:  name,
-			Email: email,
-			Role:  models.New,
-		}
-		err := pc.personService.CreatePerson(personDatas, password)
+		account := models.CreateModelAccount(name, email, false)
+		err := pc.accountService.CreateAccount(account, password)
 		if err != nil {
 			logger.Error("on account creation: %v", err)
 			http.Error(response, internalErrMsg, http.StatusInternalServerError)
@@ -148,7 +142,7 @@ func (pc Person) CreateAccount() func(response http.ResponseWriter, request *htt
    HACK: only to test http verbs
 */
 
-func (pc Person) Put() func(response http.ResponseWriter, request *http.Request) {
+func (pc Account) Put() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
 		toto := []byte{
 			'p', 'u', 't',
@@ -157,7 +151,7 @@ func (pc Person) Put() func(response http.ResponseWriter, request *http.Request)
 	}
 }
 
-func (pc Person) Patch() func(response http.ResponseWriter, request *http.Request) {
+func (pc Account) Patch() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
 		toto := []byte{
 			'p', 'a', 't', 'c', 'h',
@@ -166,7 +160,7 @@ func (pc Person) Patch() func(response http.ResponseWriter, request *http.Reques
 	}
 }
 
-func (pc Person) Delete() func(response http.ResponseWriter, request *http.Request) {
+func (pc Account) Delete() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
 		toto := []byte{
 			'd', 'e', 'l', 'e', 't', 'e',

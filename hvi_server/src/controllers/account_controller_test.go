@@ -14,16 +14,16 @@ import (
 	"uuid"
 )
 
-type mockServicesPerson struct {
-	personModel        models.Person
-	errorGetPersonByID error
+type mockServicesAccount struct {
+	accountModel        models.Account
+	errorGetAccountByID error
 }
 
-func (msp mockServicesPerson) GetPersonByID(id uuid.UUID) (*models.Person, error) {
-	return &msp.personModel, msp.errorGetPersonByID
+func (msp mockServicesAccount) GetAccountByID(id uuid.UUID) (*models.Account, error) {
+	return &msp.accountModel, msp.errorGetAccountByID
 }
 
-func (msp mockServicesPerson) CreatePerson(person *models.Person, password *security.SecureString) error {
+func (msp mockServicesAccount) CreateAccount(account *models.Account, password *security.SecureString) error {
 	return nil
 }
 
@@ -45,7 +45,7 @@ func getTMPLFS(mode TMPLMode) fstest.MapFS {
 			"navigation.html": {
 				Data: []byte(`somedatas`),
 			},
-			"person/profil_page.html": {
+			"account/profil_page.html": {
 				Data: []byte(`somedatas`),
 			},
 		}
@@ -56,15 +56,19 @@ func getTMPLFS(mode TMPLMode) fstest.MapFS {
 	return tmplFS
 }
 
-func httpRecord(pc Person, personContext *models.Person, haveEtag bool) *httptest.ResponseRecorder {
-	request := httptest.NewRequest(http.MethodGet, "/person", nil)
+func httpRecord(accountController Account, accountContext *models.Account, haveEtag bool) *httptest.ResponseRecorder {
+	request := httptest.NewRequest(http.MethodGet, "/account", nil)
 	if haveEtag {
 		request.Header.Set("If-None-Match", "\"9302749004293980310\"")
 	}
 	response := httptest.NewRecorder()
-	handler := http.HandlerFunc(pc.GetProfilePage())
-	if personContext != nil {
-		ctx := context.WithValue(request.Context(), middleware.Person, personContext)
+	handler := http.HandlerFunc(accountController.GetProfilePage())
+	if accountContext != nil {
+		ctx := context.WithValue(request.Context(), middleware.Account, &security.AuthInfos{
+			ID:       accountContext.ID,
+			Username: accountContext.Username,
+			Role:     accountContext.Role,
+		})
 		handler.ServeHTTP(response, request.WithContext(ctx))
 		return response
 	}
@@ -74,8 +78,8 @@ func httpRecord(pc Person, personContext *models.Person, haveEtag bool) *httptes
 
 func TestGetProfilePage(t *testing.T) {
 	t.Run("must redirect and set remember cookie if not authentified", func(t *testing.T) {
-		ps := mockServicesPerson{}
-		pc := createPersonController(getTMPLFS(Normal), "layout.html", "navigation.html", ps)
+		ps := mockServicesAccount{}
+		pc := createAccountController(getTMPLFS(Normal), "layout.html", "navigation.html", ps)
 
 		response := httpRecord(pc, nil, false)
 		result := response.Result()
@@ -99,21 +103,21 @@ func TestGetProfilePage(t *testing.T) {
 		if rememberURICookie == nil {
 			t.Error("expected a rememberURI cookie, got nothing")
 		}
-		if rememberURICookie.Value != "/person" {
-			t.Errorf("expected expected url: {/person}, have url:{%s}",
+		if rememberURICookie.Value != "/account" {
+			t.Errorf("expected expected url: {/account}, have url:{%s}",
 				rememberURICookie.Value)
 		}
 	})
-	t.Run("must get an error if person does not exists in database", func(t *testing.T) {
-		pm := models.Person{
-			Name:  "titi",
-			Email: "toto",
-			ID:    uuid.New(),
+	t.Run("must get an error if account does not exists in database", func(t *testing.T) {
+		fakeAccount := models.Account{
+			Username: "titi",
+			Email:    "toto",
+			ID:       uuid.New(),
 		}
-		ps := mockServicesPerson{personModel: pm, errorGetPersonByID: &services.ErrDatasNotFound{}}
-		pc := createPersonController(getTMPLFS(Normal), "layout.html", "navigation.html", ps)
+		mockServAccount := mockServicesAccount{accountModel: fakeAccount, errorGetAccountByID: &services.ErrDatasNotFound{}}
+		accountController := createAccountController(getTMPLFS(Normal), "layout.html", "navigation.html", mockServAccount)
 
-		response := httpRecord(pc, &pm, false)
+		response := httpRecord(accountController, &fakeAccount, false)
 		result := response.Result()
 		defer result.Body.Close()
 		if result.StatusCode != http.StatusInternalServerError {
@@ -122,13 +126,13 @@ func TestGetProfilePage(t *testing.T) {
 		}
 	})
 	t.Run("must get an error if fail to read filesystem", func(t *testing.T) {
-		pm := models.Person{
-			Name:  "titi",
-			Email: "toto",
-			ID:    uuid.New(),
+		pm := models.Account{
+			Username: "titi",
+			Email:    "toto",
+			ID:       uuid.New(),
 		}
-		ps := mockServicesPerson{personModel: pm}
-		pc := createPersonController(getTMPLFS(WithNoTemplateFile), "layout.html", "navigation.html", ps)
+		ps := mockServicesAccount{accountModel: pm}
+		pc := createAccountController(getTMPLFS(WithNoTemplateFile), "layout.html", "navigation.html", ps)
 
 		response := httpRecord(pc, &pm, false)
 		result := response.Result()
@@ -139,13 +143,13 @@ func TestGetProfilePage(t *testing.T) {
 		}
 	})
 	t.Run("must return seeother if correct etag defined", func(t *testing.T) {
-		pm := models.Person{
-			Name:  "titi",
-			Email: "toto",
-			ID:    uuid.New(),
+		pm := models.Account{
+			Username: "titi",
+			Email:    "toto",
+			ID:       uuid.New(),
 		}
-		ps := mockServicesPerson{personModel: pm}
-		pc := createPersonController(getTMPLFS(Normal), "layout.html", "navigation.html", ps)
+		ps := mockServicesAccount{accountModel: pm}
+		pc := createAccountController(getTMPLFS(Normal), "layout.html", "navigation.html", ps)
 
 		response := httpRecord(pc, &pm, true)
 		result := response.Result()
@@ -156,13 +160,13 @@ func TestGetProfilePage(t *testing.T) {
 		}
 	})
 	t.Run("must work fine", func(t *testing.T) {
-		pm := models.Person{
-			Name:  "titi",
-			Email: "toto",
-			ID:    uuid.New(),
+		pm := models.Account{
+			Username: "titi",
+			Email:    "toto",
+			ID:       uuid.New(),
 		}
-		ps := mockServicesPerson{personModel: pm}
-		pc := createPersonController(getTMPLFS(Normal), "layout.html", "navigation.html", ps)
+		ps := mockServicesAccount{accountModel: pm}
+		pc := createAccountController(getTMPLFS(Normal), "layout.html", "navigation.html", ps)
 
 		response := httpRecord(pc, &pm, false)
 		result := response.Result()

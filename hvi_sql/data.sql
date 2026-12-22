@@ -10,7 +10,7 @@ INSERT INTO account (
 	hashed_password,
 	is_email_verified,
 	date_account_creation,
-	date_last_connexion,
+	date_last_connection,
 	role
 ) VALUES (
 	'f02b5c6c-4e0f-4b3f-82ce-84ff4ea23aec',
@@ -30,7 +30,7 @@ INSERT INTO account (
 	hashed_password,
 	is_email_verified,
 	date_account_creation,
-	date_last_connexion,
+	date_last_connection,
 	role
 ) VALUES (
 	'8886c8b2-1459-45a6-94fb-7ad4ad5d7d42',

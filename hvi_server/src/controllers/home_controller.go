@@ -34,12 +34,12 @@ type HomeHello struct {
 
 func (hc Home) GetPage() func(response http.ResponseWriter, request *http.Request) {
 	return func(response http.ResponseWriter, request *http.Request) {
-		personFromToken := getPersonFromToken(request)
+		authInfosFromToken := getAuthInfosFromToken(request)
 		var htmlPage HTMLPage
-		if personFromToken != nil {
+		if authInfosFromToken != nil {
 			htmlPage.ContentData = HomeHello{
 				Print: true,
-				Name:  personFromToken.Name,
+				Name:  authInfosFromToken.Username,
 			}
 			htmlPage.Navigation.IsLogged = true
 		}

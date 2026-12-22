@@ -23,16 +23,16 @@ func CreateHVIRouter(cm controllers.Manager, tokenGenerator security.TokenGenera
 	hviRouter.Get("/login", cm.GetAuthController().GetLoginPage())
 	hviRouter.Post("/login", cm.GetAuthController().Authenticate(tokenGenerator))
 	hviRouter.Post("/logout", cm.GetAuthController().Logout())
-	hviRouter.Get("/person", cm.GetPersonController().GetProfilePage())
-	hviRouter.Get("/create-account", cm.GetPersonController().GetAccountCreationPage())
-	hviRouter.Post("/person", cm.GetPersonController().CreateAccount())
+	hviRouter.Get("/account", cm.GetAccountController().GetProfilePage())
+	hviRouter.Get("/create-account", cm.GetAccountController().GetAccountCreationPage())
+	hviRouter.Post("/account", cm.GetAccountController().CreateAccount())
 
 	/*
 	   ---------------- Only for tests -------------------------
 	*/
-	hviRouter.Put("/person", cm.GetPersonController().Put())
-	hviRouter.Patch("/person", cm.GetPersonController().Patch())
-	hviRouter.Delete("/person", cm.GetPersonController().Delete())
+	hviRouter.Put("/account", cm.GetAccountController().Put())
+	hviRouter.Patch("/account", cm.GetAccountController().Patch())
+	hviRouter.Delete("/account", cm.GetAccountController().Delete())
 	/*
 	   ---------------------------------------------------------
 	*/
